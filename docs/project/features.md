@@ -46,7 +46,7 @@ Per-manager native spec acceptance is tracked in the [Package Specification Supp
 | `stamp repo add <name> [url]` | `install` | ✓ | ✓ | ✓ Adapter + manifest (--manager required) | ✓ Complete |
 | `stamp repo remove <name>` | `uninstall`, `rm`, `delete`, `del` | ✓ | ✓ | ✓ Adapter + manifest (--manager optional when tracked) | ✓ Complete |
 | `stamp repo list` | `ls` | ✓ | ✓ | ✓ Reads manifest | ✓ Complete |
-| `stamp reconcile` | | ✓ | ✓ | ✓ Auto-track + `--dry-run` + no prompt + repo drift detection + missing-package warning + reliability notes | ✓ Complete |
+| `stamp reconcile` | | ✓ | ✓ | ✓ Auto-track + `--dry-run` + no prompt + repo drift detection + missing-package warning + unlistable-manager skip + reliability notes | ✓ Complete |
 | `stamp restore` | | ✓ | ✓ | ✓ Sequentially adds repos then concurrently installs packages | ✓ Complete |
 | `stamp doctor` | | ✓ | ✓ | ✓ Adapter check + manifest check + manifest-vs-system check + `[backup]` config validation + compliance report | ✓ Complete |
 | `stamp completion [shell]` | | ✓ | ✓ | ✓ Auto-detect, install to path, --stdout flag | ✓ Complete |
@@ -185,7 +185,7 @@ Per-manager native spec acceptance is tracked in the [Package Specification Supp
 - **Non-interactive (`-y`):** With `-y`, stamp suppresses each manager's native prompt — `-y`/`--assume-no` for apt/dnf, `--noconfirm` for pacman/paru/yay, `-y` for zypper, and a piped `y\n` to Homebrew's stdin for brew. Snap, MacPorts, and the toolchain adapters (Go, Npm, Pipx, Uv, Cargo) do not present native confirmation prompts.
 - **CheckUpdate:** Toolchain managers (Go, Pipx, Uv) cannot preview updates. They print an informational notice during `stamp update --check` and continue.
 - **Backup retention:** The `[backup]` section of `config.toml` controls timestamped backup retention (logrotate-style: max/min count + min/max age axes, `0` = unlimited). `stamp reconcile` rotates manifest backups; `stamp init` re-init rotates manifest + snapshot backups. Misconfigurations are reported by `stamp doctor`.
-- **Reconcile reliability:** `stamp reconcile` always prints a reminder that it is a fallback (prefer `stamp install`) and a per-manager reliability note. `ListInstalled` reliability: Reliable (brew, flatpak, go, pipx, uv, npm, cargo, macports, snap — system snaps filtered); Over-inclusive (apt, dnf, zypper, pacman, paru, yay). See `docs/usage/reconcile.md`.
+- **Reconcile reliability:** `stamp reconcile` always prints a reminder that it is a fallback (prefer `stamp install`) and a per-manager reliability note. `ListInstalled` reliability: Reliable (brew, flatpak, go, pipx, uv, npm, cargo, macports, snap — system snaps filtered); Over-inclusive (apt, dnf, zypper, pacman, paru, yay). If `ListInstalled` fails, that manager is skipped with a warning; if every selected manager fails, reconcile exits non-zero. A first run does not save a partial baseline. See `docs/usage/reconcile.md`.
 - **Batch package operations:** `stamp install`/`remove`/`reinstall` accept multiple packages in one command with `-m <manager>` (per-manager only; `go`, `pipx`, `uv` excluded; `snap` excluded from batch reinstall). Homebrew falls back to per-package operations when a batch mixes casks and formulae.
 
 ---
