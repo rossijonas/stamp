@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -173,14 +174,47 @@ func Load(dir, managerName string) (*Snapshot, error) {
 	return &snap, nil
 }
 
-// Current fetches the live list of installed packages and repositories from all adapters concurrently.
+// Current fetches the live list of installed packages and repositories from all
+// adapters concurrently. A ListInstalled failure aborts the snapshot.
 func Current(ctx context.Context, adapters []manager.Adapter) ([]Snapshot, error) {
-	type result struct {
-		snap Snapshot
-		err  error
+	results := collectSnapshots(ctx, adapters)
+	snapshots := make([]Snapshot, 0, len(adapters))
+	for _, r := range results {
+		if r.err != nil {
+			return nil, r.err
+		}
+		snapshots = append(snapshots, r.snap)
 	}
+	return snapshots, nil
+}
 
-	ch := make(chan result, len(adapters))
+// CurrentBestEffort is Current with per-manager degradation: a manager whose
+// ListInstalled fails is skipped and reported as a warning. Skipping (rather
+// than recording an empty snapshot) avoids false "removed" drift for that
+// manager. Callers must treat an empty snapshot list with warnings as a total
+// failure.
+func CurrentBestEffort(ctx context.Context, adapters []manager.Adapter) ([]Snapshot, []string) {
+	results := collectSnapshots(ctx, adapters)
+	snapshots := make([]Snapshot, 0, len(adapters))
+	var warnings []string
+	for _, r := range results {
+		if r.err != nil {
+			warnings = append(warnings, r.err.Error())
+			continue
+		}
+		snapshots = append(snapshots, r.snap)
+	}
+	sort.Strings(warnings)
+	return snapshots, warnings
+}
+
+type snapshotResult struct {
+	snap Snapshot
+	err  error
+}
+
+func collectSnapshots(ctx context.Context, adapters []manager.Adapter) []snapshotResult {
+	ch := make(chan snapshotResult, len(adapters))
 	var wg sync.WaitGroup
 
 	for _, adapter := range adapters {
@@ -189,7 +223,7 @@ func Current(ctx context.Context, adapters []manager.Adapter) ([]Snapshot, error
 			defer wg.Done()
 			packages, err := a.ListInstalled(ctx)
 			if err != nil {
-				ch <- result{err: fmt.Errorf("failed to list installed for %s: %w", a.Name(), err)}
+				ch <- snapshotResult{err: fmt.Errorf("failed to list installed for %s: %w", a.Name(), err)}
 				return
 			}
 			var repoWarnings []string
@@ -200,7 +234,7 @@ func Current(ctx context.Context, adapters []manager.Adapter) ([]Snapshot, error
 				repoWarnings = append(repoWarnings, fmt.Sprintf("failed to list repositories: %v", err))
 				repos = nil
 			}
-			ch <- result{
+			ch <- snapshotResult{
 				snap: Snapshot{
 					Manager:      a.Name(),
 					Packages:     packages,
@@ -215,15 +249,11 @@ func Current(ctx context.Context, adapters []manager.Adapter) ([]Snapshot, error
 	wg.Wait()
 	close(ch)
 
-	snapshots := make([]Snapshot, 0, len(adapters))
+	results := make([]snapshotResult, 0, len(adapters))
 	for r := range ch {
-		if r.err != nil {
-			return nil, r.err
-		}
-		snapshots = append(snapshots, r.snap)
+		results = append(results, r)
 	}
-
-	return snapshots, nil
+	return results
 }
 
 // diffSorted computes added/removed between two sorted slices.

@@ -14,6 +14,12 @@ Use --dry-run to preview drift without tracking.
 Before tracking, the current manifest is timestamp-backed up, and old
 manifest backups are pruned per the [backup] policy in config.toml.
 Dry-run performs no writes, no backups, and no rotation.
+If a manager cannot list its installed packages, reconcile warns and skips
+drift detection for that manager; other managers still reconcile.
+On a first run, if any selected manager cannot list packages, reconcile does
+not save a baseline; rerun when every manager can list packages.
+If every selected manager fails, reconcile exits non-zero instead of reporting
+a clean state.
 
 ```
 stamp reconcile [flags]
@@ -23,6 +29,7 @@ stamp reconcile [flags]
 
 ```
   # track packages installed outside stamp
+  # unlistable managers are skipped with a warning
   stamp reconcile
 
   # preview drift without tracking

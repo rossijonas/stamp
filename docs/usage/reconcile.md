@@ -26,6 +26,36 @@ Preview what reconcile would track without committing:
 stamp reconcile --dry-run
 ```
 
+### Unavailable managers
+
+If a manager cannot list its installed packages, reconcile warns and skips drift
+detection for that manager; the other managers still reconcile and the command
+exits 0. Nothing is treated as removed, and the previous snapshot stays in place
+so drift resumes when the manager recovers.
+
+On a first run, a failed manager prevents a baseline from being saved. Reconcile
+exits 0 with a warning so you can rerun once every selected manager can list
+packages. This avoids a partial baseline that would make the recovered manager's
+whole inventory look like new drift.
+
+```text
+warning: failed to list installed for pipx: …; skipping drift detection for this manager
+baseline not taken: 1 manager(s) could not list installed packages; rerun 'stamp reconcile' when all managers can list packages
+```
+
+Once a baseline exists, the healthy managers still reconcile:
+
+```text
+warning: failed to list installed for pipx: …; skipping drift detection for this manager
+Discovered 1 new package(s):
+  - ripgrep (dnf)
+Tracked 1 package(s), 0 repository(ies)
+```
+
+For pipx, a missing Python interpreter is the usual cause; run `pipx repair`
+(or `pipx reinstall-all`). When every selected manager fails, reconcile exits
+non-zero instead of reporting a clean state.
+
 ### Missing manifest packages
 
 Reconcile also warns when a tracked package is **no longer installed** —
@@ -60,6 +90,9 @@ stamp reconcile
 No drift detected
 ```
 
+If a manager was skipped, its warning appears above this line; `No drift
+detected` covers only the managers that could list packages.
+
 ### Scoped to a manager
 
 ```bash
@@ -70,7 +103,8 @@ Limits drift detection to a single manager.
 
 ### How it works
 
-1. Takes a new snapshot of all packages across every manager
+1. Takes a new snapshot of all packages across the managers that can list them;
+   managers that fail are skipped with a warning
 2. Compares against the last saved snapshot
 3. Any new packages or repositories are detected as drift
 4. Drift is auto-tracked into the manifest (or printed with `--dry-run`)

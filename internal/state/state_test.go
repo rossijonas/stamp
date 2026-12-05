@@ -316,6 +316,30 @@ func TestCurrent_Error(t *testing.T) {
 	assert.Contains(t, err.Error(), "dnf command failed")
 }
 
+func TestCurrentBestEffort_SkipsFailedManager(t *testing.T) {
+	ctx := context.Background()
+	brew := &manager.Mock{ManagerName: "brew", InstalledPkgs: []string{"lazygit"}}
+	dnf := &manager.Mock{ManagerName: "dnf", ListErr: errors.New("dnf broken")}
+
+	snaps, warnings := CurrentBestEffort(ctx, []manager.Adapter{brew, dnf})
+	require.Len(t, snaps, 1)
+	assert.Equal(t, "brew", snaps[0].Manager)
+	require.Len(t, warnings, 1)
+	assert.Contains(t, warnings[0], "dnf")
+	assert.Contains(t, warnings[0], "dnf broken")
+}
+
+func TestCurrentBestEffort_SortsWarnings(t *testing.T) {
+	ctx := context.Background()
+	dnf := &manager.Mock{ManagerName: "dnf", ListErr: errors.New("dnf broken")}
+	brew := &manager.Mock{ManagerName: "brew", ListErr: errors.New("brew broken")}
+
+	_, warnings := CurrentBestEffort(ctx, []manager.Adapter{dnf, brew})
+	require.Len(t, warnings, 2)
+	assert.Contains(t, warnings[0], "brew")
+	assert.Contains(t, warnings[1], "dnf")
+}
+
 func TestSnapshotDir(t *testing.T) {
 	// Custom XDG_DATA_HOME to isolate tests
 	tempDir, err := os.MkdirTemp("", "stamp-xdg-test-*")

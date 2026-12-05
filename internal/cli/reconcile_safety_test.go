@@ -320,6 +320,100 @@ func TestReconcile_ShowsWarningOnListReposError(t *testing.T) {
 	assert.Contains(t, output, "warning: brew: failed to list repositories: brew tap list failed")
 }
 
+func TestReconcile_SkipsManagerThatCannotList(t *testing.T) {
+	adapters := []manager.Adapter{
+		&manager.Mock{ManagerName: "brew", InstalledPkgs: []string{"lazygit", "jq"}},
+		&manager.Mock{ManagerName: "pipx", ListErr: errors.New("invalid interpreter")},
+	}
+	snapDir := setupSnapshots(t, []state.Snapshot{
+		{Manager: "brew", Packages: []string{"lazygit"}},
+		{Manager: "pipx", Packages: []string{"graphifyy"}},
+	})
+	t.Setenv("XDG_DATA_HOME", snapDir)
+
+	tmpDir := t.TempDir()
+	manifestPath := filepath.Join(tmpDir, "manifest.toml")
+	require.NoError(t, os.WriteFile(manifestPath, []byte(`version = 1
+system = "linux"
+
+[[packages]]
+name = "graphifyy"
+manager = "pipx"
+`), 0600))
+
+	root := NewRootCmd(WithAdapters(adapters), WithManifestPath(manifestPath), WithConfigPath(filepath.Join(tmpDir, "config.toml")))
+	buf := new(bytes.Buffer)
+	root.SetOut(buf)
+	root.SetErr(buf)
+	root.SetArgs([]string{"reconcile", "-d"})
+
+	require.NoError(t, root.Execute())
+	output := buf.String()
+	assert.Contains(t, output, "warning: failed to list installed for pipx")
+	assert.Contains(t, output, "skipping drift detection")
+	assert.Contains(t, output, "jq")
+	assert.NotContains(t, output, "failed to fetch current package state")
+	assert.NotContains(t, output, "not installed")
+	assert.NotContains(t, output, "graphifyy")
+}
+
+func TestReconcile_OnlyManagerFails(t *testing.T) {
+	adapters := []manager.Adapter{
+		&manager.Mock{ManagerName: "pipx", ListErr: errors.New("invalid interpreter")},
+	}
+	snapDir := setupSnapshots(t, nil)
+	t.Setenv("XDG_DATA_HOME", snapDir)
+
+	buf, err := execCmd(t, []string{"reconcile", "-m", "pipx", "-d"}, adapters)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to fetch current package state")
+	assert.Contains(t, err.Error(), "pipx")
+	assert.NotContains(t, buf.String(), "skipping drift detection")
+}
+
+func TestReconcile_FirstRunPartialBaselineNotSaved(t *testing.T) {
+	brew := &manager.Mock{ManagerName: "brew", InstalledPkgs: []string{"lazygit"}}
+	pipx := &manager.Mock{ManagerName: "pipx", ListErr: errors.New("invalid interpreter")}
+	dataDir := t.TempDir()
+	t.Setenv("XDG_DATA_HOME", dataDir)
+
+	buf, err := execCmd(t, []string{"reconcile"}, []manager.Adapter{brew, pipx})
+	require.NoError(t, err)
+	output := buf.String()
+	assert.Contains(t, output, "baseline not taken")
+	assert.NotContains(t, output, "initial baseline snapshot taken")
+
+	brewSnap := filepath.Join(dataDir, "stamp", "snapshots", "brew.json")
+	_, statErr := os.Stat(brewSnap)
+	require.ErrorIs(t, statErr, os.ErrNotExist)
+
+	pipx.ListErr = nil
+	pipx.InstalledPkgs = []string{"graphifyy"}
+	buf, err = execCmd(t, []string{"reconcile"}, []manager.Adapter{brew, pipx})
+	require.NoError(t, err)
+	assert.Contains(t, buf.String(), "initial baseline snapshot taken")
+	require.FileExists(t, brewSnap)
+	require.FileExists(t, filepath.Join(dataDir, "stamp", "snapshots", "pipx.json"))
+}
+
+func TestReconcile_FirstRunPartialBaselineDryRun(t *testing.T) {
+	brew := &manager.Mock{ManagerName: "brew", InstalledPkgs: []string{"lazygit"}}
+	pipx := &manager.Mock{ManagerName: "pipx", ListErr: errors.New("invalid interpreter")}
+	dataDir := t.TempDir()
+	t.Setenv("XDG_DATA_HOME", dataDir)
+
+	buf, err := execCmd(t, []string{"reconcile", "--dry-run"}, []manager.Adapter{brew, pipx})
+	require.NoError(t, err)
+	output := buf.String()
+	assert.Contains(t, output, "warning: failed to list installed for pipx")
+	assert.Contains(t, output, "baseline not taken")
+	assert.NotContains(t, output, "Run without --dry-run")
+
+	brewSnap := filepath.Join(dataDir, "stamp", "snapshots", "brew.json")
+	_, statErr := os.Stat(brewSnap)
+	require.ErrorIs(t, statErr, os.ErrNotExist)
+}
+
 func TestRenderMissing(t *testing.T) {
 	t.Run("small list inlines names", func(t *testing.T) {
 		buf := new(bytes.Buffer)

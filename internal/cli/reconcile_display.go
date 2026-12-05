@@ -36,6 +36,13 @@ func renderBaselineTaken(w io.Writer) {
 	_, _ = fmt.Fprintln(w, "initial baseline snapshot taken")
 }
 
+// renderIncompleteBaseline explains why no baseline was written when one or
+// more managers could not list packages. Saving the healthy managers alone
+// would make the recovered manager's inventory look like new drift next run.
+func renderIncompleteBaseline(w io.Writer, skipped int) {
+	_, _ = fmt.Fprintf(w, "baseline not taken: %d manager(s) could not list installed packages; rerun 'stamp reconcile' when all managers can list packages\n", skipped)
+}
+
 func renderNoDrift(w io.Writer) {
 	_, _ = fmt.Fprintln(w, "No drift detected")
 }
@@ -61,6 +68,14 @@ func renderDryRunHint(w io.Writer) {
 
 func renderTrackedSummary(w io.Writer, pkgCount, repoCount int) {
 	_, _ = fmt.Fprintf(w, "Tracked %d package(s), %d repository(ies)\n", pkgCount, repoCount)
+}
+
+// printManagerWarnings reports managers skipped by CurrentBestEffort. Drift
+// detection for those managers is paused until they can list packages again.
+func printManagerWarnings(w io.Writer, warnings []string) {
+	for _, warn := range warnings {
+		_, _ = fmt.Fprintf(w, "warning: %s; skipping drift detection for this manager\n", warn)
+	}
 }
 
 // printSnapshotWarnings prints non-fatal warnings from the snapshot pipeline to stderr/writer.

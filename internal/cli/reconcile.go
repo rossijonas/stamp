@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -70,7 +71,7 @@ func runReconcileReport(cmd *cobra.Command, app *AppContext, snapDir string, old
 }
 
 // prepareReconcile loads the snapshot directory and old/current snapshots.
-func prepareReconcile(cmd *cobra.Command, adapters []manager.Adapter) (snapDir string, oldSnaps, currentSnaps []state.Snapshot, err error) {
+func prepareReconcile(cmd *cobra.Command, adapters []manager.Adapter) (snapDir string, oldSnaps, currentSnaps []state.Snapshot, warnings []string, err error) {
 	// Always frame reconcile as a fallback and surface reliability
 	// caveats before any drift is reported.
 	renderReconcileBanner(cmd.ErrOrStderr())
@@ -78,20 +79,35 @@ func prepareReconcile(cmd *cobra.Command, adapters []manager.Adapter) (snapDir s
 
 	snapDir, err = state.SnapshotDir()
 	if err != nil {
-		return "", nil, nil, fmt.Errorf("failed to access snapshot directory: %w", err)
+		return "", nil, nil, nil, fmt.Errorf("failed to access snapshot directory: %w", err)
 	}
 
 	oldSnaps, err = loadOldSnapshots(adapters, snapDir)
 	if err != nil {
-		return "", nil, nil, err
+		return "", nil, nil, nil, err
 	}
 
-	currentSnaps, err = state.Current(cmd.Context(), adapters)
-	if err != nil {
-		return "", nil, nil, fmt.Errorf("failed to fetch current package state: %w", err)
+	currentSnaps, warnings = state.CurrentBestEffort(cmd.Context(), adapters)
+	if len(currentSnaps) == 0 && len(warnings) > 0 {
+		return "", nil, nil, nil, fmt.Errorf("failed to fetch current package state: %s", strings.Join(warnings, "; "))
 	}
+	printManagerWarnings(cmd.ErrOrStderr(), warnings)
 	printSnapshotWarnings(cmd.ErrOrStderr(), currentSnaps)
-	return snapDir, oldSnaps, currentSnaps, nil
+	return snapDir, oldSnaps, currentSnaps, warnings, nil
+}
+
+// handleInitialBaseline saves the first snapshot or explains why it cannot.
+func handleInitialBaseline(cmd *cobra.Command, snapDir string, currentSnaps []state.Snapshot, warnings []string, dryRun bool) {
+	if len(warnings) > 0 {
+		renderIncompleteBaseline(cmd.ErrOrStderr(), len(warnings))
+		return
+	}
+	if dryRun {
+		renderNoBaselineDryRun(cmd.ErrOrStderr())
+		return
+	}
+	saveCurrentSnaps(cmd.ErrOrStderr(), snapDir, currentSnaps)
+	renderBaselineTaken(cmd.ErrOrStderr())
 }
 
 func newReconcileCmd() *cobra.Command {
@@ -104,6 +120,7 @@ func newReconcileCmd() *cobra.Command {
 		Use:   "reconcile",
 		Short: "Detect packages installed outside stamp and add them to the manifest",
 		Example: `  # track packages installed outside stamp
+  # unlistable managers are skipped with a warning
   stamp reconcile
 
   # preview drift without tracking
@@ -119,7 +136,13 @@ Use --dry-run to preview drift without tracking.
 
 Before tracking, the current manifest is timestamp-backed up, and old
 manifest backups are pruned per the [backup] policy in config.toml.
-Dry-run performs no writes, no backups, and no rotation.`,
+Dry-run performs no writes, no backups, and no rotation.
+If a manager cannot list its installed packages, reconcile warns and skips
+drift detection for that manager; other managers still reconcile.
+On a first run, if any selected manager cannot list packages, reconcile does
+not save a baseline; rerun when every manager can list packages.
+If every selected manager fails, reconcile exits non-zero instead of reporting
+a clean state.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			app := appFromCtx(cmd)
@@ -135,18 +158,13 @@ Dry-run performs no writes, no backups, and no rotation.`,
 				return catErr(ErrUnavailable, "no package managers available")
 			}
 
-			snapDir, oldSnaps, currentSnaps, err := prepareReconcile(cmd, adapters)
+			snapDir, oldSnaps, currentSnaps, warnings, err := prepareReconcile(cmd, adapters)
 			if err != nil {
 				return err
 			}
 
 			if len(oldSnaps) == 0 {
-				if dryRun {
-					renderNoBaselineDryRun(cmd.ErrOrStderr())
-					return nil
-				}
-				saveCurrentSnaps(cmd.ErrOrStderr(), snapDir, currentSnaps)
-				renderBaselineTaken(cmd.ErrOrStderr())
+				handleInitialBaseline(cmd, snapDir, currentSnaps, warnings, dryRun)
 				return nil
 			}
 
