@@ -7,13 +7,15 @@ RUN dnf install -y epel-release && \
     git \
     jq \
     python3 \
-    sudo
+    sudo \
+    util-linux
 
+# Root drops privileges with runuser; the added sudoers rule is only for linuxbrew's later sudo calls.
 RUN useradd -m -s /bin/bash linuxbrew && \
     echo "linuxbrew ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers && \
-    sudo -u linuxbrew -H bash -lc "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/null
+    runuser -u linuxbrew -- env HOME=/home/linuxbrew bash -lc "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/null
 
-RUN sudo -u linuxbrew -H bash -lc "flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo"
+RUN runuser -u linuxbrew -- env HOME=/home/linuxbrew bash -lc "flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo"
 
 ENV PATH="/home/linuxbrew/.linuxbrew/bin:${PATH}"
 

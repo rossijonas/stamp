@@ -81,6 +81,7 @@ Each script validates a common set of features:
 
 ### Test Infrastructure
 - All Dockerfiles use `USER linuxbrew` for Homebrew compatibility.
+- Root drops privileges with `runuser`; the Dockerfiles add a sudoers rule only for the `linuxbrew` test user's later sudo checks.
 - Flatpak remotes are added per-user as `linuxbrew`.
 - `TIMEOUT_EXTRA=120` variable available for slow operations.
 - Tests are orchestrated via GitHub Actions by a single matrixed workflow (`.github/workflows/integration.yml`), which builds `stamp` from source and runs after `CI` succeeds on a pull request (the PR head SHA) or on a push to `main`, or on manual dispatch with a `ref`.
