@@ -77,7 +77,7 @@ func (m *Pipx) Install(ctx context.Context, pkg string) error {
 	if err := ValidateSpecForManager(m.Name(), pkg); err != nil {
 		return err
 	}
-	_, err := m.exec(WithStreamIO(ctx), "pipx", "install", "--yes", pkg)
+	_, err := m.exec(WithStreamIO(ctx), "pipx", "install", pkg)
 	if err != nil {
 		return fmt.Errorf("failed to install %s: %w", pkg, err)
 	}
@@ -92,7 +92,7 @@ func (m *Pipx) Reinstall(ctx context.Context, pkg string) error {
 	if err := ValidateSpecForManager(m.Name(), pkg); err != nil {
 		return err
 	}
-	_, err := m.exec(WithStreamIO(ctx), "pipx", "install", "--yes", "--force", pkg)
+	_, err := m.exec(WithStreamIO(ctx), "pipx", "install", "--force", pkg)
 	if err != nil {
 		return fmt.Errorf("failed to reinstall %s: %w", pkg, err)
 	}
@@ -107,7 +107,7 @@ func (m *Pipx) Remove(ctx context.Context, pkg string) error {
 	if err := ValidateSpecForManager(m.Name(), pkg); err != nil {
 		return err
 	}
-	_, err := m.exec(WithStreamIO(ctx), "pipx", "uninstall", "--yes", pkg)
+	_, err := m.exec(WithStreamIO(ctx), "pipx", "uninstall", pkg)
 	if err != nil {
 		return fmt.Errorf("failed to remove %s: %w", pkg, err)
 	}
