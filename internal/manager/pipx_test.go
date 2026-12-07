@@ -131,6 +131,37 @@ func TestPipx_Remove(t *testing.T) {
 	}
 }
 
+func TestPipx_CommandArgs(t *testing.T) {
+	t.Parallel()
+	ctx := WithYes(context.Background())
+	tests := []struct {
+		name string
+		run  func(*Pipx) error
+		want []string
+	}{
+		{"install", func(m *Pipx) error { return m.Install(ctx, "black") }, []string{"pipx", "install", "black"}},
+		{"reinstall", func(m *Pipx) error { return m.Reinstall(ctx, "black") }, []string{"pipx", "install", "--force", "black"}},
+		{"remove", func(m *Pipx) error { return m.Remove(ctx, "black") }, []string{"pipx", "uninstall", "black"}},
+		{"update", func(m *Pipx) error { return m.Update(ctx, "black") }, []string{"pipx", "upgrade", "black"}},
+		{"update all", func(m *Pipx) error { return m.Update(ctx, "") }, []string{"pipx", "upgrade-all"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			mgr := NewPipx()
+			var calls [][]string
+			mgr.exec = func(_ context.Context, name string, args ...string) ([]byte, error) {
+				calls = append(calls, append([]string{name}, args...))
+				return nil, nil
+			}
+
+			require.NoError(t, tt.run(mgr))
+			require.Len(t, calls, 1)
+			assert.Equal(t, tt.want, calls[0])
+		})
+	}
+}
+
 func TestPipx_Search(t *testing.T) {
 	t.Parallel()
 	mgr := NewPipx()

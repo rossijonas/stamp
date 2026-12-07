@@ -1,0 +1,36 @@
+FROM debian:latest
+
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    build-essential \
+    ca-certificates \
+    cargo \
+    curl \
+    git \
+    golang-go \
+    jq \
+    nodejs \
+    npm \
+    pipx \
+    python3 \
+    python3-pip \
+    python3-venv \
+    rustc \
+    sudo \
+    && rm -rf /var/lib/apt/lists/*
+
+# Pin uv and install only a wheel so pip never runs build scripts.
+RUN python3 -m pip install --break-system-packages --only-binary :all: uv==0.13.13
+
+RUN useradd -m -s /bin/bash tester && \
+    echo "tester ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+ENV HOME=/home/tester
+ENV PATH="/home/tester/go/bin:/home/tester/.cargo/bin:/home/tester/.local/bin:/usr/local/bin:${PATH}"
+
+ARG BIN
+COPY $BIN /usr/local/bin/stamp
+COPY test/integration/toolchain.sh /test.sh
+COPY test/lib /test/lib
+COPY test/fixtures /test/fixtures
+USER tester
+CMD ["/test.sh"]

@@ -43,6 +43,8 @@ tasks:
         vars: { DISTRO: arch }
       - task: test:integration:platform
         vars: { DISTRO: opensuse }
+      - task: test:integration:platform
+        vars: { DISTRO: toolchain }
 
   test:integration:platform:
     desc: "Run integration tests for one distro (DISTRO=fedora|arch|...)"

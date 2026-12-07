@@ -3,8 +3,10 @@
 
 # Integration Test Coverage
 
-Stamp runs Docker-based integration tests across 7 Linux distributions.
-Each script tests the native package manager plus all cross-platform adapters.
+Stamp runs Docker-based integration tests across 7 Linux distributions plus a
+dedicated toolchain image. Native-distro scripts test the native package manager
+plus all cross-platform adapters; the toolchain script tests the user-space
+toolchain adapters.
 
 The Arch script also exercises `yay`: a deterministic shim checks search/update/install argv and flags, then it attempts a best-effort `yay-bin` install from the AUR as the non-root container user and runs search/info/check-update/install/remove, root refusal, the multiple-helper warning, and a paru→yay restore. If the AUR or build is unavailable, the real-helper checks are skipped.
 
@@ -19,10 +21,11 @@ The Arch script also exercises `yay`: a deterministic shim checks search/update/
 | Rocky Linux 9 | `rocky.sh` | `Dockerfile.rocky` | DNF | ✓ search, install, remove | ✓ repo list, search | ⚠ guarded |
 | Arch Linux | `arch.sh` | `Dockerfile.arch` | Pacman | ✓ search, install, remove | ✓ repo list, search | ⚠ guarded |
 | openSUSE Tumbleweed | `opensuse.sh` | `Dockerfile.opensuse` | Zypper | ✓ search, install, remove | ✓ repo list, search | ⚠ guarded |
+| Toolchain (Debian) | `toolchain.sh` | `Dockerfile.toolchain` | Go, Cargo, npm, Pipx, Uv | — | — | — |
 
-## Cross-Platform Tests (all scripts)
+## Cross-Platform Tests (native-distro scripts)
 
-Each script validates a common set of features:
+Each native-distro script validates a common set of features:
 
 | Test Suite | What's Covered |
 |------------|---------------|
@@ -46,6 +49,7 @@ Each script validates a common set of features:
 | Rocky | DNF: search, install, remove, repo list |
 | openSUSE | Zypper: search, install, remove |
 | Arch | Pacman: search, install, remove |
+| Toolchain | Go, Cargo, npm, Pipx, Uv: install, list, info, update, remove |
 
 ## Caveats & Known Gaps
 
@@ -67,10 +71,12 @@ Each script validates a common set of features:
 - MacPorts adapter implemented but not tested in CI (no macOS Docker runner available).
 - Coverage relies on unit tests (mocked exec) and manual testing on real macOS machines.
 
-### Go toolchain
-- Go is not installed in any Docker image — go adapter integration tests are not run in CI.
-- Coverage relies on unit tests (`internal/manager/go_test.go`: 24 tests covering install, remove,
-  info, list, update, GOBIN/GOPATH resolution, module path recovery, search error handling).
+### Toolchains
+- `Dockerfile.toolchain` installs Go, Cargo, npm, Pipx, and Uv on Debian.
+- `toolchain.sh` covers install, list, info, update, and remove for each adapter:
+  Go (`github.com/rakyll/hey`), Cargo (`cargo-sort`), npm (`cowsay`),
+  Pipx (`pycowsay`), and Uv (`ruff`).
+- Runs as `tester` with NOPASSWD sudo so npm's global install path is exercised.
 
 ### What's NOT tested in integration tests
 - **`stamp reconcile` on all distros**: Only tested on Ubuntu, Fedora, CentOS, Debian, Rocky.
@@ -80,8 +86,8 @@ Each script validates a common set of features:
 - **Error paths** (`--invalid` names, nonexistent packages): Only on Debian, Fedora, Ubuntu.
 
 ### Test Infrastructure
-- All Dockerfiles use `USER linuxbrew` for Homebrew compatibility.
-- Root drops privileges with `runuser`; the Dockerfiles add a sudoers rule only for the `linuxbrew` test user's later sudo checks.
+- Native-distro Dockerfiles use `USER linuxbrew` for Homebrew compatibility; the toolchain image uses `USER tester`.
+- Root drops privileges with `runuser` in native-distro images; those Dockerfiles add a sudoers rule only for the `linuxbrew` test user. The toolchain image adds one for `tester`.
 - Flatpak remotes are added per-user as `linuxbrew`.
-- `TIMEOUT_EXTRA=120` variable available for slow operations.
+- Native-distro scripts use `TIMEOUT_EXTRA=300`; the toolchain script uses `TIMEOUT_LONG=300` and `TIMEOUT_EXTRA=600`.
 - Tests are orchestrated via GitHub Actions by a single matrixed workflow (`.github/workflows/integration.yml`), which builds `stamp` from source and runs after `CI` succeeds on a pull request (the PR head SHA) or on a push to `main`, or on manual dispatch with a `ref`.

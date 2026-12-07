@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        distro: [ubuntu, debian, fedora, centos, rocky, arch, opensuse]
+        distro: [ubuntu, debian, fedora, centos, rocky, arch, opensuse, toolchain]
     steps:
       - name: Resolve ref
         id: resolve
