@@ -13,7 +13,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
 # Root drops privileges with runuser; the added sudoers rule is only for linuxbrew's later sudo calls.
 RUN useradd -m -s /bin/bash linuxbrew && \
     echo "linuxbrew ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers && \
-    runuser -u linuxbrew -- env HOME=/home/linuxbrew bash -lc "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/null
+    runuser -u linuxbrew -- env HOME=/home/linuxbrew bash -lc "$(curl --proto '=https' -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" </dev/null
 
 RUN runuser -u linuxbrew -- env HOME=/home/linuxbrew bash -lc "flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo"
 
