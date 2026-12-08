@@ -6,6 +6,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/rossijonas/stamp/internal/manager"
 )
 
 func TestDetectAdapters_Runs(t *testing.T) {
@@ -37,6 +39,24 @@ func TestDetectAdapters_ParuPreferredOverPacman(t *testing.T) {
 	}
 	assert.True(t, hasParu, "paru should be detected when paru binary is present")
 	assert.False(t, hasPacman, "pacman should NOT be detected when paru is present")
+}
+
+func TestDetectAdapters_FallbackToYum(t *testing.T) {
+	lookPathOrig := lookPath
+	defer func() { lookPath = lookPathOrig }()
+	lookPath = func(name string) (string, error) {
+		if name == "yum" {
+			return "/usr/bin/yum", nil
+		}
+		return "", fmt.Errorf("not found: %s", name)
+	}
+
+	adapters := detectAdapters()
+	require.Len(t, adapters, 1)
+	dnf, ok := adapters[0].(*manager.DNF)
+	require.True(t, ok)
+	assert.Equal(t, "dnf", dnf.Name())
+	assert.Equal(t, "yum", dnf.Binary())
 }
 
 func TestDetectAdapters_FallbackToPacman(t *testing.T) {

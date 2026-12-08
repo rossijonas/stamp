@@ -45,8 +45,8 @@ Each native-distro script validates a common set of features:
 | Ubuntu | APT: search, install, remove, reinstall, repo add/remove/list |
 | Debian | APT: search, install, remove, reinstall |
 | Fedora | DNF: search, install, remove, reinstall, repo list |
-| CentOS | DNF: search, install, remove, repo list |
-| Rocky | DNF: search, install, remove, repo list |
+| CentOS | DNF: search, install, remove, repo list; `yum` alias install/list/remove |
+| Rocky | DNF: search, install, remove, repo list; `yum` alias install/list/remove |
 | openSUSE | Zypper: search, install, remove |
 | Arch | Pacman: search, install, remove |
 | Toolchain | Go, Cargo, npm, Pipx, Uv: install, list, info, update, remove |
