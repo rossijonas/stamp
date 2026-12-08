@@ -152,6 +152,14 @@ check "install via add alias" timeout $TIMEOUT_LONG stamp add hello -m dnf -y
 check "remove via rm alias" timeout $TIMEOUT stamp rm hello -m dnf -y
 check "repo list via ls alias" timeout $TIMEOUT stamp repo ls -m dnf
 
+echo "=== yum Alias ==="
+check "install via yum alias" timeout $TIMEOUT_LONG stamp install hello -m yum -y
+check "list shows hello via yum filter" bash -c \
+	"timeout $TIMEOUT stamp list -m yum > /tmp/yum-list && grep -q hello /tmp/yum-list"
+check "remove via yum alias" timeout $TIMEOUT_LONG stamp remove hello -m yum -y
+check "list no longer shows hello via yum filter" bash -c \
+	"timeout $TIMEOUT stamp list -m yum > /tmp/yum-list && ! grep -q hello /tmp/yum-list"
+
 echo
 echo "=== Sudo Preflight ==="
 check "sudo preflight does not prompt on NOPASSWD (dnf)" run_sudo_preflight_check dnf
