@@ -6,6 +6,7 @@ source /test/lib/sudo-preflight.sh
 TIMEOUT=10
 TIMEOUT_LONG=120
 TIMEOUT_EXTRA=300
+TIMEOUT_FLATPAK=600
 test_count=0
 pass_count=0
 skip_count=0
@@ -97,6 +98,35 @@ if timeout $TIMEOUT stamp search Calculator -m flatpak >/dev/null 2>&1; then
 else
 	skip "flatpak search Calculator (slow container metadata)"
 fi
+
+echo "=== Flatpak System Install/Remove ==="
+flatpak_shim=$(mktemp -d)
+cat >"$flatpak_shim/flatpak" <<'EOF'
+#!/bin/sh
+if [ "$1" = "install" ]; then
+	shift
+	exec /usr/bin/flatpak install --no-deps "$@"
+fi
+exec /usr/bin/flatpak "$@"
+EOF
+chmod +x "$flatpak_shim/flatpak"
+
+check "flatpak system install Calculator" \
+	timeout $TIMEOUT_FLATPAK sudo -n env HOME=/root PATH="$flatpak_shim:$PATH" \
+	stamp install org.gnome.Calculator -m flatpak -y
+check "flatpak system lists Calculator" bash -c \
+	"sudo -n flatpak list --system --app --columns=application | grep -qx org.gnome.Calculator"
+check "flatpak list shows Calculator" bash -c \
+	"sudo -n env HOME=/root PATH=\"$flatpak_shim:$PATH\" stamp list -m flatpak > /tmp/flatpak-list && grep -q org.gnome.Calculator /tmp/flatpak-list"
+check "flatpak info Calculator" bash -c \
+	"sudo -n env HOME=/root PATH=\"$flatpak_shim:$PATH\" stamp info org.gnome.Calculator -m flatpak | grep -q 'via flatpak:'"
+check "flatpak system remove Calculator" \
+	timeout $TIMEOUT_FLATPAK sudo -n env HOME=/root PATH="$flatpak_shim:$PATH" \
+	stamp remove org.gnome.Calculator -m flatpak -y
+check "flatpak system no longer lists Calculator" bash -c \
+	"sudo -n flatpak list --system --app --columns=application > /tmp/flatpak-system-list && ! grep -qx org.gnome.Calculator /tmp/flatpak-system-list"
+check "flatpak list no longer shows Calculator" bash -c \
+	"sudo -n env HOME=/root PATH=\"$flatpak_shim:$PATH\" stamp list -m flatpak > /tmp/flatpak-list && ! grep -q org.gnome.Calculator /tmp/flatpak-list"
 
 echo "=== JSON Output ==="
 check "doctor shows managers" bash -c "stamp doctor 2>&1 | grep -qE 'apt|dnf|brew|flatpak'"

@@ -14,7 +14,7 @@ The Arch script also exercises `yay`: a deterministic shim checks search/update/
 
 | Distro | Script | Dockerfile | Native Adapter | Brew | Flatpak | Snap |
 |--------|--------|------------|----------------|------|---------|------|
-| Ubuntu (latest) | `ubuntu.sh` | `Dockerfile.ubuntu` | APT | ✓ search, install, remove | ✓ repo list, search | ⚠ guarded |
+| Ubuntu (latest) | `ubuntu.sh` | `Dockerfile.ubuntu` | APT | ✓ search, install, remove | ✓ repo list, search, system install/remove | ⚠ guarded |
 | Debian (latest) | `debian.sh` | `Dockerfile.debian` | APT | ✓ search, install, remove | ✓ repo list, search | ⚠ guarded |
 | Fedora (latest) | `fedora.sh` | `Dockerfile.fedora` | DNF | ✓ search, install, remove | ✓ repo list, search | ⚠ guarded |
 | CentOS Stream 10 | `centos.sh` | `Dockerfile.centos` | DNF | ✓ search, install, remove | ✓ repo list, search | ⚠ guarded |
@@ -60,8 +60,14 @@ Each native-distro script validates a common set of features:
 - On systems without `snap`, a message is printed and tests are skipped.
 
 ### Flatpak search (`stamp search Calculator -m flatpak`)
-- First search downloads Flathub metadata cache — uses `TIMEOUT_LONG` (most platforms) or `TIMEOUT_EXTRA` (Ubuntu/Debian) depending on network speed.
+- First search downloads Flathub metadata cache — all integration scripts use `TIMEOUT=10`, so a slow first search is skipped.
 - Cached on subsequent runs within the same image.
+
+### Flatpak user scope
+- `stamp install`/`remove` use the default system Flatpak installation; user-scope install is not supported.
+- Unprivileged user-scope Flatpak install also fails in this container without a system D-Bus (`Could not connect`).
+- Ubuntu tests system-scope install/remove as root via `sudo`; other distros remain repo list/search.
+- Ubuntu wraps `flatpak install` with a test shim that adds `--no-deps`, so the test installs the app ref without the ~1.2 GB GNOME runtime. The app is still installed and removed for real.
 
 ### Brew install (`stamp install hello -m brew`)
 - `hello` is GNU Hello ~100KB bottle.
@@ -88,6 +94,6 @@ Each native-distro script validates a common set of features:
 ### Test Infrastructure
 - Native-distro Dockerfiles use `USER linuxbrew` for Homebrew compatibility; the toolchain image uses `USER tester`.
 - Root drops privileges with `runuser` in native-distro images; those Dockerfiles add a sudoers rule only for the `linuxbrew` test user. The toolchain image adds one for `tester`.
-- Flatpak remotes are added per-user as `linuxbrew`.
-- Native-distro scripts use `TIMEOUT_EXTRA=300`; the toolchain script uses `TIMEOUT_LONG=300` and `TIMEOUT_EXTRA=600`.
+- Flatpak remotes are added per-user as `linuxbrew`; Ubuntu also adds a system remote for the root-scope install test.
+- Native-distro scripts use `TIMEOUT_EXTRA=300`; Ubuntu uses `TIMEOUT_FLATPAK=600` for system Flatpak install/remove; the toolchain script uses `TIMEOUT_LONG=300` and `TIMEOUT_EXTRA=600`.
 - Tests are orchestrated via GitHub Actions by a single matrixed workflow (`.github/workflows/integration.yml`), which builds `stamp` from source and runs after `CI` succeeds on a pull request (the PR head SHA) or on a push to `main`, or on manual dispatch with a `ref`.

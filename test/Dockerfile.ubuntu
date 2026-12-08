@@ -17,6 +17,8 @@ RUN useradd -m -s /bin/bash linuxbrew && \
 
 RUN runuser -u linuxbrew -- env HOME=/home/linuxbrew bash -lc "flatpak remote-add --if-not-exists --user flathub https://flathub.org/repo/flathub.flatpakrepo"
 
+RUN flatpak remote-add --if-not-exists --system flathub https://flathub.org/repo/flathub.flatpakrepo
+
 ENV PATH="/home/linuxbrew/.linuxbrew/bin:${PATH}"
 
 ARG BIN

@@ -30,6 +30,11 @@ Flatpak does not support the native `install <remote> <ref>` idiom —
 `flathub` is a remote name, not a package, and stamp would record it as
 a package. Use `stamp install <app-id> -m flatpak` instead.
 
+Flatpak install and remove target the system installation by default. A
+system-wide remote is required; a user-scope-only Flathub setup will not work
+with `stamp install`/`stamp remove`. See
+[Flatpak: user and system scopes](/usage/update.html#flatpak-user-and-system-scopes).
+
 ### Recording native package names
 
 Some managers accept a spec that resolves to a different installed package.
