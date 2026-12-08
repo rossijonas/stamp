@@ -60,11 +60,12 @@ Each native-distro script validates a common set of features:
 - On systems without `snap`, a message is printed and tests are skipped.
 
 ### Flatpak search (`stamp search Calculator -m flatpak`)
-- First search downloads Flathub metadata cache — uses `TIMEOUT_LONG` (most platforms) or `TIMEOUT_EXTRA` (Ubuntu/Debian) depending on network speed.
+- First search downloads Flathub metadata cache — all integration scripts use `TIMEOUT=10`, so a slow first search is skipped.
 - Cached on subsequent runs within the same image.
 
 ### Flatpak user scope
-- Unprivileged user-scope install fails in the container without a system D-Bus (`Could not connect`).
+- `stamp install`/`remove` use the default system Flatpak installation; user-scope install is not supported.
+- Unprivileged user-scope Flatpak install also fails in this container without a system D-Bus (`Could not connect`).
 - Ubuntu tests system-scope install/remove as root via `sudo`; other distros remain repo list/search.
 - Ubuntu wraps `flatpak install` with a test shim that adds `--no-deps`, so the test installs the app ref without the ~1.2 GB GNOME runtime. The app is still installed and removed for real.
 
