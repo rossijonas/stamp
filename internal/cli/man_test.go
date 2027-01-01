@@ -66,13 +66,12 @@ func TestMan_Install_CreateFileError(t *testing.T) {
 	tmpDir := t.TempDir()
 	manDir := filepath.Join(tmpDir, "share", "man", "man1")
 	require.NoError(t, os.MkdirAll(manDir, 0750))
-	//nolint:gosec // restricting permissions for test isolation
-	require.NoError(t, os.Chmod(manDir, 0500))
-	//nolint:gosec // restoring permissions for test cleanup
-	defer func() { _ = os.Chmod(manDir, 0700) }()
+	// Make the target man page path a directory so os.WriteFile fails.
+	require.NoError(t, os.Mkdir(filepath.Join(manDir, "stamp.1"), 0750))
 
 	_, err := execCmd(t, []string{"man", "install", "--prefix", tmpDir}, []manager.Adapter{})
 	require.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to write")
 }
 
 func TestMan_Check_NotExist(t *testing.T) {
@@ -195,6 +194,7 @@ func TestInstalledManPagePath_UserLocal(t *testing.T) {
 }
 
 func TestMan_Check_ReadError(t *testing.T) {
+	skipIfRoot(t)
 	tmpDir := t.TempDir()
 	manFile := filepath.Join(tmpDir, "stamp.1")
 
@@ -211,6 +211,7 @@ func TestMan_Check_ReadError(t *testing.T) {
 }
 
 func TestMan_Check_JSON_ReadError(t *testing.T) {
+	skipIfRoot(t)
 	tmpDir := t.TempDir()
 	manFile := filepath.Join(tmpDir, "stamp.1")
 

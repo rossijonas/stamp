@@ -13,6 +13,15 @@ import (
 	"github.com/rossijonas/stamp/internal/backup"
 )
 
+// skipIfRoot skips chmod-based failure tests that root permissions bypass.
+// CI runs as a non-root user, so these tests still execute there.
+func skipIfRoot(t *testing.T) {
+	t.Helper()
+	if os.Geteuid() == 0 {
+		t.Skip("permission-based failure cannot be simulated as root")
+	}
+}
+
 func TestManifestAddAndRemove(t *testing.T) {
 	t.Parallel()
 	m := &Manifest{Version: 1}
@@ -170,6 +179,7 @@ func TestManifestLoadInvalidTOML(t *testing.T) {
 }
 
 func TestManifestSavePermissionError(t *testing.T) {
+	skipIfRoot(t)
 	t.Parallel()
 	tmpDir := t.TempDir()
 	readOnlyDir := filepath.Join(tmpDir, "readonly")
@@ -308,6 +318,7 @@ func TestManifestCopyBackup_NoOriginal(t *testing.T) {
 }
 
 func TestManifestCopyBackup_TempCreateError(t *testing.T) {
+	skipIfRoot(t)
 	t.Parallel()
 	tmpDir := t.TempDir()
 	roDir := filepath.Join(tmpDir, "readonly")

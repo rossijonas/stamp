@@ -11,6 +11,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// skipIfRoot skips chmod-based failure tests that root permissions bypass.
+// CI runs as a non-root user, so these tests still execute there.
+func skipIfRoot(t *testing.T) {
+	t.Helper()
+	if os.Geteuid() == 0 {
+		t.Skip("permission-based failure cannot be simulated as root")
+	}
+}
+
 // backupName builds a timestamped backup name <base>.<YYYYMMDDTHHMMSSZ>.bak
 // whose embedded timestamp is age before now.
 func backupName(base string, age time.Duration) string {
@@ -301,6 +310,7 @@ func TestRotate_MinKeepRespectsMinAgeProtection(t *testing.T) {
 }
 
 func TestRotate_RemoveAllError_Ceiling(t *testing.T) {
+	skipIfRoot(t)
 	tmpDir := t.TempDir()
 	roDir := filepath.Join(tmpDir, "ro")
 	require.NoError(t, os.Mkdir(roDir, 0700))
@@ -317,6 +327,7 @@ func TestRotate_RemoveAllError_Ceiling(t *testing.T) {
 }
 
 func TestRotate_RemoveAllError_Cap(t *testing.T) {
+	skipIfRoot(t)
 	tmpDir := t.TempDir()
 	roDir := filepath.Join(tmpDir, "ro")
 	require.NoError(t, os.Mkdir(roDir, 0700))
@@ -425,6 +436,7 @@ func TestTrimToMaxKeep_SkipsProtectedEntries(t *testing.T) {
 }
 
 func TestTrimToMaxKeep_PartialFailureReturnsCount(t *testing.T) {
+	skipIfRoot(t)
 	t.Parallel()
 	base := filepath.Join(t.TempDir(), "manifest.toml")
 	writable1 := writeBackup(t, base, 5*24*time.Hour)

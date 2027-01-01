@@ -503,12 +503,10 @@ func TestExtractBinary_InvalidGzip(t *testing.T) {
 
 func TestExtractBinary_CreateFileError(t *testing.T) {
 	tarballData := tarGzWithBinary(t, "stamp", []byte("content"))
-	readonlyDir := t.TempDir()
-	//nolint:gosec // test fixture: create a read-only dir to trigger file create failure
-	require.NoError(t, os.Chmod(readonlyDir, 0500))
-	t.Cleanup(func() { _ = os.Chmod(readonlyDir, 0700) }) //nolint:gosec // restore permissions
+	blocker := filepath.Join(t.TempDir(), "not-a-dir")
+	require.NoError(t, os.WriteFile(blocker, []byte("x"), 0600))
 
-	err := extractBinary(tarballData, filepath.Join(readonlyDir, "stamp"))
+	err := extractBinary(tarballData, filepath.Join(blocker, "stamp"))
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "failed to create temp binary")
 }
@@ -553,6 +551,7 @@ func TestSelfUpdate_TTYGlyphs(t *testing.T) {
 }
 
 func TestSelfUpdate_PermissionDenied(t *testing.T) {
+	skipIfRoot(t)
 	tarballData := tarGzWithBinary(t, "stamp", []byte("content"))
 	tarballName := assetName("v2.0.0")
 

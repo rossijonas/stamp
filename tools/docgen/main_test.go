@@ -11,6 +11,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// skipIfRoot skips chmod-based failure tests that root permissions bypass.
+// CI runs as a non-root user, so these tests still execute there.
+func skipIfRoot(t *testing.T) {
+	t.Helper()
+	if os.Geteuid() == 0 {
+		t.Skip("permission-based failure cannot be simulated as root")
+	}
+}
+
 func TestMain_Runs(t *testing.T) {
 	oldArgs := os.Args
 	os.Args = []string{"docgen"}
@@ -71,6 +80,7 @@ func TestGenerate_MkdirManError(t *testing.T) {
 }
 
 func TestGenerate_GenManTreeError(t *testing.T) {
+	skipIfRoot(t)
 	tmpDir := t.TempDir()
 	oldWd, _ := os.Getwd()
 	require.NoError(t, os.Chdir(tmpDir))
@@ -90,6 +100,7 @@ func TestGenerate_GenManTreeError(t *testing.T) {
 }
 
 func TestGenerate_MarkdownError(t *testing.T) {
+	skipIfRoot(t)
 	tmpDir := t.TempDir()
 	oldWd, _ := os.Getwd()
 	require.NoError(t, os.Chdir(tmpDir))

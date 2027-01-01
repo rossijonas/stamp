@@ -258,7 +258,9 @@ func TestReconcile_CorruptedManifest(t *testing.T) {
 
 func TestReconcile_SnapshotDirError(t *testing.T) {
 	adapters := []manager.Adapter{&manager.Mock{ManagerName: "brew"}}
-	t.Setenv("XDG_DATA_HOME", "/root")
+	blocker := filepath.Join(t.TempDir(), "not-a-dir")
+	require.NoError(t, os.WriteFile(blocker, []byte("x"), 0600))
+	t.Setenv("XDG_DATA_HOME", blocker)
 
 	_, err := execCmd(t, []string{"reconcile"}, adapters)
 	require.Error(t, err)
@@ -266,6 +268,7 @@ func TestReconcile_SnapshotDirError(t *testing.T) {
 }
 
 func TestReconcile_ManifestSaveError(t *testing.T) {
+	skipIfRoot(t)
 	adapters := []manager.Adapter{
 		&manager.Mock{
 			ManagerName:   "brew",

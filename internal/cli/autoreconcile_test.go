@@ -489,12 +489,11 @@ func TestAutoReconcile_LaunchdInterval(t *testing.T) {
 	}
 }
 
-func TestAutoReconcile_AtomicWrite_ReadOnlyDir(t *testing.T) {
-	readonlyDir := t.TempDir()
-	//nolint:gosec // intentionally restrictive permissions for test
-	require.NoError(t, os.Chmod(readonlyDir, 0500))
+func TestAutoReconcile_AtomicWrite_InvalidDir(t *testing.T) {
+	blocker := filepath.Join(t.TempDir(), "not-a-dir")
+	require.NoError(t, os.WriteFile(blocker, []byte("x"), 0600))
 
-	err := atomicWriteFile(filepath.Join(readonlyDir, "out.txt"), []byte("x"), 0644)
+	err := atomicWriteFile(filepath.Join(blocker, "out.txt"), []byte("x"), 0644)
 	require.Error(t, err)
 }
 
