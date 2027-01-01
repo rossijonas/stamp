@@ -60,6 +60,9 @@ jobs:
             exit 1
           fi
 
+      - name: Run release verifier tests
+        run: sh test/scripts/verify-release-artifact_test.sh
+
       - name: Complexity gate (gocognit/gocyclo ≤15)
         run: |
           go install github.com/uudashr/gocognit/cmd/gocognit@v1.2.1

@@ -10,7 +10,7 @@ Build a lightweight yet powerful wrapper for native package managers. Stamp lets
 
 ## Tech Stack
 
-- **Language:** Go 1.26+
+- **Language:** Go 1.26.12+
 - **CLI Framework:** `spf13/cobra` (industry standard for Go CLIs)
 - **Manifest Parsing:** `pelletier/go-toml/v2`
 - **Output/UI:** Standard `fmt` and `log` (keeping it simple for MVP)

@@ -10,12 +10,18 @@ builds:
     binary: stamp
     ldflags:
       - -s -w -X github.com/rossijonas/stamp/internal/cli.Version={{.Version}} -X github.com/rossijonas/stamp/internal/cli.Commit={{.Commit}} -X github.com/rossijonas/stamp/internal/cli.Date={{.Date}}
+    env:
+      - CGO_ENABLED=0
     goos:
       - linux
       - darwin
     goarch:
       - amd64
       - arm64
+    hooks:
+      post:
+        - cmd: ./scripts/verify-release-artifact.sh "{{ .Path }}"
+          output: true
 
 archives:
   - format: tar.gz

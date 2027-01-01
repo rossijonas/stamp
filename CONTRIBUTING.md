@@ -4,9 +4,10 @@ We welcome contributions to `stamp`! This document outlines our development stan
 
 ## Prerequisites
 
-- [Go 1.26+](https://go.dev/doc/install)
+- [Go 1.26.12+](https://go.dev/doc/install)
 - [Taskfile](https://taskfile.dev/installation/) (`go install github.com/go-task/task/v3/cmd/task@latest` or `brew install go-task`)
 - [golangci-lint](https://golangci-lint.run/)
+- **GNU binutils** — `objdump` is required by `task check` and `task test:scripts` for the release artifact verifier. On macOS, install with `brew install binutils` and run with `OBJDUMP=gobjdump` (for example, `OBJDUMP=gobjdump task check`).
 - **Ruby 3+** — required for local docs preview (see [Documentation](#documentation) section)
 - **Bundler** — `gem install bundler` (after installing Ruby)
 
@@ -23,6 +24,7 @@ We use `task` instead of `make`. Here are the essential commands:
 - `task check` - Runs all quality gates: module verification, static analysis, unit tests, and vulnerability scanning. **Must pass before opening a PR.**
 - `task build` - Builds the binary into the `bin/` directory.
 - `task test` - Runs all unit tests with the race detector enabled. Enforces 90% minimum coverage.
+- `task test:scripts` - Runs release verifier shell tests. Requires GNU `objdump` (on macOS set `OBJDUMP=gobjdump`).
 - `task lint` - Runs static analysis (Go).
 - `task lint:sh` - Lints shell scripts with ShellCheck. Requires `shellcheck` (`sudo dnf install -y shellcheck`).
 - `task verify` - Ensures `go.mod` and `go.sum` are clean and cryptographically verified.
@@ -116,8 +118,9 @@ Releases are fully automated — no manual version bumping required.
 Merging a PR to `main` triggers `.github/workflows/auto-tag.yml`:
 
 1. `thenativeweb/get-next-version` calculates the next version from conventional commits since the last tag
-2. goreleaser builds binaries for linux + darwin (amd64 + arm64)
-3. A GitHub Release is created with auto-generated changelog and release artifacts
+2. goreleaser builds `CGO_ENABLED=0` binaries for linux + darwin (amd64 + arm64)
+3. `scripts/verify-release-artifact.sh` runs as a post-build hook to validate build metadata and absence of unguarded AVX instructions; `linux/amd64` must also be statically linked with `GOAMD64=v1`
+4. A GitHub Release is created with auto-generated changelog and release artifacts
 
 ### Manual (fallback)
 
