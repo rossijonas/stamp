@@ -87,7 +87,7 @@ func takeBaselineSnapshot(ctx context.Context, app *AppContext, w io.Writer) err
 		return fmt.Errorf("failed to create snapshot directory: %w", err)
 	}
 
-	snaps, err := state.Current(ctx, app.adapters)
+	snaps, err := state.Current(ctx, snapshotListers(app.adapters))
 	if err != nil {
 		return fmt.Errorf("failed to take baseline snapshot: %w", err)
 	}

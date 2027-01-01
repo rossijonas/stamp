@@ -15,17 +15,17 @@ import (
 	"time"
 
 	"github.com/rossijonas/stamp/internal/backup"
-	"github.com/rossijonas/stamp/internal/manager"
+	"github.com/rossijonas/stamp/internal/repository"
 )
 
 // Snapshot represents a point-in-time record of packages and repositories installed
 // by a single package manager.
 type Snapshot struct {
-	Manager      string                   `json:"manager"`
-	Packages     []string                 `json:"packages"`
-	Repositories []manager.RepositoryInfo `json:"repositories,omitempty"`
-	Warnings     []string                 `json:"-"` // non-fatal errors from live adapter calls
-	UpdatedAt    time.Time                `json:"updated_at"`
+	Manager      string            `json:"manager"`
+	Packages     []string          `json:"packages"`
+	Repositories []repository.Info `json:"repositories,omitempty"`
+	Warnings     []string          `json:"-"` // non-fatal errors from live adapter calls
+	UpdatedAt    time.Time         `json:"updated_at"`
 }
 
 // UnmarshalJSON implements json.Unmarshaler for backward compatibility with old
@@ -47,7 +47,7 @@ func (s *Snapshot) UnmarshalJSON(data []byte) error {
 	}
 
 	// Try new format first ([]RepositoryInfo)
-	var repos []manager.RepositoryInfo
+	var repos []repository.Info
 	if err := json.Unmarshal(alias.Repositories, &repos); err == nil {
 		s.Repositories = repos
 		return nil
@@ -58,20 +58,27 @@ func (s *Snapshot) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(alias.Repositories, &names); err != nil {
 		return fmt.Errorf("failed to unmarshal repositories")
 	}
-	s.Repositories = make([]manager.RepositoryInfo, len(names))
+	s.Repositories = make([]repository.Info, len(names))
 	for i, n := range names {
-		s.Repositories[i] = manager.RepositoryInfo{Name: n}
+		s.Repositories[i] = repository.Info{Name: n}
 	}
 	return nil
 }
 
 // Delta represents the difference (added and removed packages/repos) between two snapshots.
 type Delta struct {
-	Manager      string                   `json:"manager"`
-	Added        []string                 `json:"added"`
-	Removed      []string                 `json:"removed"`
-	AddedRepos   []manager.RepositoryInfo `json:"added_repos,omitempty"`
-	RemovedRepos []manager.RepositoryInfo `json:"removed_repos,omitempty"`
+	Manager      string            `json:"manager"`
+	Added        []string          `json:"added"`
+	Removed      []string          `json:"removed"`
+	AddedRepos   []repository.Info `json:"added_repos,omitempty"`
+	RemovedRepos []repository.Info `json:"removed_repos,omitempty"`
+}
+
+// Lister provides the state collection operations needed for snapshots.
+type Lister interface {
+	Name() string
+	ListInstalled(context.Context) ([]string, error)
+	ListRepos(context.Context) ([]repository.Info, error)
 }
 
 func xdgStateDir() string {
@@ -198,10 +205,10 @@ func Load(dir, managerName string) (*Snapshot, error) {
 }
 
 // Current fetches the live list of installed packages and repositories from all
-// adapters concurrently. A ListInstalled failure aborts the snapshot.
-func Current(ctx context.Context, adapters []manager.Adapter) ([]Snapshot, error) {
-	results := collectSnapshots(ctx, adapters)
-	snapshots := make([]Snapshot, 0, len(adapters))
+// listers concurrently. A ListInstalled failure aborts the snapshot.
+func Current(ctx context.Context, listers []Lister) ([]Snapshot, error) {
+	results := collectSnapshots(ctx, listers)
+	snapshots := make([]Snapshot, 0, len(listers))
 	for _, r := range results {
 		if r.err != nil {
 			return nil, r.err
@@ -216,9 +223,9 @@ func Current(ctx context.Context, adapters []manager.Adapter) ([]Snapshot, error
 // than recording an empty snapshot) avoids false "removed" drift for that
 // manager. Callers must treat an empty snapshot list with warnings as a total
 // failure.
-func CurrentBestEffort(ctx context.Context, adapters []manager.Adapter) ([]Snapshot, []string) {
-	results := collectSnapshots(ctx, adapters)
-	snapshots := make([]Snapshot, 0, len(adapters))
+func CurrentBestEffort(ctx context.Context, listers []Lister) ([]Snapshot, []string) {
+	results := collectSnapshots(ctx, listers)
+	snapshots := make([]Snapshot, 0, len(listers))
 	var warnings []string
 	for _, r := range results {
 		if r.err != nil {
@@ -236,21 +243,21 @@ type snapshotResult struct {
 	err  error
 }
 
-func collectSnapshots(ctx context.Context, adapters []manager.Adapter) []snapshotResult {
-	ch := make(chan snapshotResult, len(adapters))
+func collectSnapshots(ctx context.Context, listers []Lister) []snapshotResult {
+	ch := make(chan snapshotResult, len(listers))
 	var wg sync.WaitGroup
 
-	for _, adapter := range adapters {
+	for _, lister := range listers {
 		wg.Add(1)
-		go func(a manager.Adapter) {
+		go func(l Lister) {
 			defer wg.Done()
-			packages, err := a.ListInstalled(ctx)
+			packages, err := l.ListInstalled(ctx)
 			if err != nil {
-				ch <- snapshotResult{err: fmt.Errorf("failed to list installed for %s: %w", a.Name(), err)}
+				ch <- snapshotResult{err: fmt.Errorf("failed to list installed for %s: %w", l.Name(), err)}
 				return
 			}
 			var repoWarnings []string
-			repos, err := a.ListRepos(ctx)
+			repos, err := l.ListRepos(ctx)
 			if err != nil {
 				// Non-fatal: repo listing may be unsupported or transient.
 				// Use empty list — reconcile sees no repo drift for this adapter.
@@ -259,20 +266,20 @@ func collectSnapshots(ctx context.Context, adapters []manager.Adapter) []snapsho
 			}
 			ch <- snapshotResult{
 				snap: Snapshot{
-					Manager:      a.Name(),
+					Manager:      l.Name(),
 					Packages:     packages,
 					Repositories: repos,
 					Warnings:     repoWarnings,
 					UpdatedAt:    time.Now(),
 				},
 			}
-		}(adapter)
+		}(lister)
 	}
 
 	wg.Wait()
 	close(ch)
 
-	results := make([]snapshotResult, 0, len(adapters))
+	results := make([]snapshotResult, 0, len(listers))
 	for r := range ch {
 		results = append(results, r)
 	}
@@ -307,11 +314,11 @@ func diffSorted(a, b []string) (added, removed []string) {
 
 // diffSortedRepos computes added/removed repositories between two sorted slices,
 // comparing by Name only (URL changes are not drift).
-func diffSortedRepos(a, b []manager.RepositoryInfo) (added, removed []manager.RepositoryInfo) {
-	slices.SortFunc(a, func(x, y manager.RepositoryInfo) int {
+func diffSortedRepos(a, b []repository.Info) (added, removed []repository.Info) {
+	slices.SortFunc(a, func(x, y repository.Info) int {
 		return strings.Compare(x.Name, y.Name)
 	})
-	slices.SortFunc(b, func(x, y manager.RepositoryInfo) int {
+	slices.SortFunc(b, func(x, y repository.Info) int {
 		return strings.Compare(x.Name, y.Name)
 	})
 
@@ -372,7 +379,7 @@ func DiffAll(oldSnaps, newSnaps []Snapshot) []Delta {
 		o, ok := oldMap[n.Manager]
 		if !ok {
 			// If no old snapshot exists for this manager, treat all as added
-			o = Snapshot{Manager: n.Manager, Packages: []string{}, Repositories: []manager.RepositoryInfo{}}
+			o = Snapshot{Manager: n.Manager, Packages: []string{}, Repositories: []repository.Info{}}
 		}
 		deltas = append(deltas, *Diff(o, n))
 	}

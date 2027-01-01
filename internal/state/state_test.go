@@ -14,8 +14,34 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/rossijonas/stamp/internal/backup"
-	"github.com/rossijonas/stamp/internal/manager"
+	"github.com/rossijonas/stamp/internal/repository"
 )
+
+type stubLister struct {
+	name         string
+	installed    []string
+	repos        []repository.Info
+	listErr      error
+	listReposErr error
+}
+
+func (s *stubLister) Name() string {
+	return s.name
+}
+
+func (s *stubLister) ListInstalled(context.Context) ([]string, error) {
+	if s.listErr != nil {
+		return nil, s.listErr
+	}
+	return s.installed, nil
+}
+
+func (s *stubLister) ListRepos(context.Context) ([]repository.Info, error) {
+	if s.listReposErr != nil {
+		return nil, s.listReposErr
+	}
+	return s.repos, nil
+}
 
 func TestSaveAndLoadRoundTrip(t *testing.T) {
 	tempDir, err := os.MkdirTemp("", "stamp-state-test-*")
@@ -138,12 +164,12 @@ func TestDiff_ReposAdded(t *testing.T) {
 	oldS := Snapshot{
 		Manager:      "brew",
 		Packages:     []string{"git"},
-		Repositories: []manager.RepositoryInfo{},
+		Repositories: []repository.Info{},
 	}
 	newS := Snapshot{
 		Manager:  "brew",
 		Packages: []string{"git"},
-		Repositories: []manager.RepositoryInfo{
+		Repositories: []repository.Info{
 			{Name: "aovestdipaperino/tap"},
 			{Name: "yvgude/lean-ctx"},
 		},
@@ -162,14 +188,14 @@ func TestDiff_ReposRemoved(t *testing.T) {
 	oldS := Snapshot{
 		Manager:  "brew",
 		Packages: []string{"git"},
-		Repositories: []manager.RepositoryInfo{
+		Repositories: []repository.Info{
 			{Name: "old-tap"},
 		},
 	}
 	newS := Snapshot{
 		Manager:      "brew",
 		Packages:     []string{"git"},
-		Repositories: []manager.RepositoryInfo{},
+		Repositories: []repository.Info{},
 	}
 
 	result := Diff(oldS, newS)
@@ -181,13 +207,13 @@ func TestDiff_ReposMixed(t *testing.T) {
 	t.Parallel()
 	oldS := Snapshot{
 		Manager: "brew",
-		Repositories: []manager.RepositoryInfo{
+		Repositories: []repository.Info{
 			{Name: "a"}, {Name: "b"},
 		},
 	}
 	newS := Snapshot{
 		Manager: "brew",
-		Repositories: []manager.RepositoryInfo{
+		Repositories: []repository.Info{
 			{Name: "b"}, {Name: "c"},
 		},
 	}
@@ -209,7 +235,7 @@ func TestDiffAll(t *testing.T) {
 		{
 			Manager:  "brew",
 			Packages: []string{"lazygit", "jq"},
-			Repositories: []manager.RepositoryInfo{
+			Repositories: []repository.Info{
 				{Name: "homebrew/core"},
 			},
 		},
@@ -223,7 +249,7 @@ func TestDiffAll(t *testing.T) {
 		{
 			Manager:  "brew",
 			Packages: []string{"lazygit", "ripgrep"},
-			Repositories: []manager.RepositoryInfo{
+			Repositories: []repository.Info{
 				{Name: "homebrew/core"},
 				{Name: "aovestdipaperino/tap"},
 			},
@@ -267,19 +293,19 @@ func TestDiffAll(t *testing.T) {
 func TestCurrent_Success(t *testing.T) {
 	ctx := context.Background()
 
-	mockBrew := &manager.Mock{
-		ManagerName:   "brew",
-		InstalledPkgs: []string{"lazygit", "jq"},
+	mockBrew := &stubLister{
+		name:      "brew",
+		installed: []string{"lazygit", "jq"},
 	}
 
-	mockDNF := &manager.Mock{
-		ManagerName:   "dnf",
-		InstalledPkgs: []string{"htop", "curl"},
+	mockDNF := &stubLister{
+		name:      "dnf",
+		installed: []string{"htop", "curl"},
 	}
 
-	adapters := []manager.Adapter{mockBrew, mockDNF}
+	listers := []Lister{mockBrew, mockDNF}
 
-	snapshots, err := Current(ctx, adapters)
+	snapshots, err := Current(ctx, listers)
 	require.NoError(t, err)
 	require.Len(t, snapshots, 2)
 
@@ -300,29 +326,29 @@ func TestCurrent_Success(t *testing.T) {
 func TestCurrent_Error(t *testing.T) {
 	ctx := context.Background()
 
-	mockBrew := &manager.Mock{
-		ManagerName:   "brew",
-		InstalledPkgs: []string{"lazygit"},
+	mockBrew := &stubLister{
+		name:      "brew",
+		installed: []string{"lazygit"},
 	}
 
-	mockDNF := &manager.Mock{
-		ManagerName: "dnf",
-		ListErr:     errors.New("dnf command failed"),
+	mockDNF := &stubLister{
+		name:    "dnf",
+		listErr: errors.New("dnf command failed"),
 	}
 
-	adapters := []manager.Adapter{mockBrew, mockDNF}
+	listers := []Lister{mockBrew, mockDNF}
 
-	_, err := Current(ctx, adapters)
+	_, err := Current(ctx, listers)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "dnf command failed")
 }
 
 func TestCurrentBestEffort_SkipsFailedManager(t *testing.T) {
 	ctx := context.Background()
-	brew := &manager.Mock{ManagerName: "brew", InstalledPkgs: []string{"lazygit"}}
-	dnf := &manager.Mock{ManagerName: "dnf", ListErr: errors.New("dnf broken")}
+	brew := &stubLister{name: "brew", installed: []string{"lazygit"}}
+	dnf := &stubLister{name: "dnf", listErr: errors.New("dnf broken")}
 
-	snaps, warnings := CurrentBestEffort(ctx, []manager.Adapter{brew, dnf})
+	snaps, warnings := CurrentBestEffort(ctx, []Lister{brew, dnf})
 	require.Len(t, snaps, 1)
 	assert.Equal(t, "brew", snaps[0].Manager)
 	require.Len(t, warnings, 1)
@@ -332,10 +358,10 @@ func TestCurrentBestEffort_SkipsFailedManager(t *testing.T) {
 
 func TestCurrentBestEffort_SortsWarnings(t *testing.T) {
 	ctx := context.Background()
-	dnf := &manager.Mock{ManagerName: "dnf", ListErr: errors.New("dnf broken")}
-	brew := &manager.Mock{ManagerName: "brew", ListErr: errors.New("brew broken")}
+	dnf := &stubLister{name: "dnf", listErr: errors.New("dnf broken")}
+	brew := &stubLister{name: "brew", listErr: errors.New("brew broken")}
 
-	_, warnings := CurrentBestEffort(ctx, []manager.Adapter{dnf, brew})
+	_, warnings := CurrentBestEffort(ctx, []Lister{dnf, brew})
 	require.Len(t, warnings, 2)
 	assert.Contains(t, warnings[0], "brew")
 	assert.Contains(t, warnings[1], "dnf")
@@ -636,12 +662,12 @@ func TestDiffSorted(t *testing.T) {
 
 func TestCurrent_ListReposError_NonFatal(t *testing.T) {
 	ctx := context.Background()
-	mock := &manager.Mock{
-		ManagerName:   "dnf",
-		InstalledPkgs: []string{"htop", "curl"},
-		ListReposErr:  errors.New("list repos failed"),
+	mock := &stubLister{
+		name:         "dnf",
+		installed:    []string{"htop", "curl"},
+		listReposErr: errors.New("list repos failed"),
 	}
-	snaps, err := Current(ctx, []manager.Adapter{mock})
+	snaps, err := Current(ctx, []Lister{mock})
 	require.NoError(t, err)
 	require.Len(t, snaps, 1)
 	assert.ElementsMatch(t, []string{"htop", "curl"}, snaps[0].Packages)
@@ -653,12 +679,12 @@ func TestCurrent_ListReposError_NonFatal(t *testing.T) {
 
 func TestCurrent_AllFail(t *testing.T) {
 	ctx := context.Background()
-	mock := &manager.Mock{
-		ManagerName:  "dnf",
-		ListErr:      errors.New("fail"),
-		ListReposErr: errors.New("fail"),
+	mock := &stubLister{
+		name:         "dnf",
+		listErr:      errors.New("fail"),
+		listReposErr: errors.New("fail"),
 	}
-	_, err := Current(ctx, []manager.Adapter{mock})
+	_, err := Current(ctx, []Lister{mock})
 	require.Error(t, err)
 }
 
