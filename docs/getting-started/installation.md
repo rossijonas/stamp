@@ -11,6 +11,8 @@ curl -fsSL https://gostamp.dev/install | bash
 
 ### Go install
 
+Both `go install` and source builds require Go 1.26.12+.
+
 ```bash
 go install github.com/rossijonas/stamp/cmd/stamp@latest
 ```
@@ -61,7 +63,7 @@ Stamp runs on **Linux** and **macOS**. Windows is not supported yet.
 
 - **Linux**: Uses the native system managers it detects on your distribution, plus any installed language toolchains
 - **macOS**: Uses Brew and MacPorts, plus any installed language toolchains
-- No additional runtime dependencies — Stamp is a single static binary
+- No additional runtime dependencies — Stamp is a single binary; Linux amd64 release builds are statically linked (macOS remains dynamically linked)
 
 See [Supported Managers](/getting-started/supported-managers.html) for the full
 list, platform availability, and detection rules.

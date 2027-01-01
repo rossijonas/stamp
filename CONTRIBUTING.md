@@ -4,7 +4,7 @@ We welcome contributions to `stamp`! This document outlines our development stan
 
 ## Prerequisites
 
-- [Go 1.26+](https://go.dev/doc/install)
+- [Go 1.26.12+](https://go.dev/doc/install)
 - [Taskfile](https://taskfile.dev/installation/) (`go install github.com/go-task/task/v3/cmd/task@latest` or `brew install go-task`)
 - [golangci-lint](https://golangci-lint.run/)
 - **GNU binutils** — `objdump` is required by `task check` and `task test:scripts` for the release artifact verifier. On macOS, install with `brew install binutils` and run with `OBJDUMP=gobjdump` (for example, `OBJDUMP=gobjdump task check`).
