@@ -523,6 +523,13 @@ The mapping and its rationale are recorded in
 [ADR-018](../decisions/ADR-018-sysexits-exit-codes.md) (supersedes the
 exit-code note in ADR-002).
 
+### Snapshot Persistence
+
+Snapshots are stored as `<snapshots>/<manager>.json`. Each write uses a
+same-directory temporary file with mode `0600`, closes it, and atomically renames
+it over the target. Failures remove the temporary file and leave the previous
+snapshot intact.
+
 ### Backup Retention Policy
 
 Stamp keeps timestamped backups before rewriting the manifest or snapshots.

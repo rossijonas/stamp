@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -445,14 +446,86 @@ func TestBackupSnapshots_SameSecondCollision(t *testing.T) {
 	assert.NotEqual(t, first, second, "backups must not collide")
 }
 
-func TestSave_WriteFileError(t *testing.T) {
-	// Attempt to save to an invalid directory (should fail on os.WriteFile)
+func TestSave_AtomicReplace(t *testing.T) {
+	dir := t.TempDir()
+	oldSnap := Snapshot{
+		Manager:   "brew",
+		Packages:  []string{"old"},
+		UpdatedAt: time.Unix(1, 0).UTC(),
+	}
+	require.NoError(t, Save(dir, oldSnap))
+
+	path := filepath.Join(dir, "brew.json")
+	//nolint:gosec // path is a controlled temp file
+	oldFile, err := os.Open(path)
+	require.NoError(t, err)
+	defer func() { _ = oldFile.Close() }()
+
+	oldBefore, err := io.ReadAll(oldFile)
+	require.NoError(t, err)
+
+	newSnap := Snapshot{
+		Manager:   "brew",
+		Packages:  []string{"new"},
+		UpdatedAt: time.Unix(2, 0).UTC(),
+	}
+	require.NoError(t, Save(dir, newSnap))
+
+	loaded, err := Load(dir, "brew")
+	require.NoError(t, err)
+	assert.Equal(t, []string{"new"}, loaded.Packages)
+
+	_, err = oldFile.Seek(0, io.SeekStart)
+	require.NoError(t, err)
+	oldAfter, err := io.ReadAll(oldFile)
+	require.NoError(t, err)
+	assert.Equal(t, oldBefore, oldAfter, "saving must replace via rename, not rewrite old inode in place")
+
+	info, err := os.Stat(path)
+	require.NoError(t, err)
+	assert.Equal(t, os.FileMode(0600), info.Mode().Perm())
+
+	entries, err := os.ReadDir(dir)
+	require.NoError(t, err)
+	require.Len(t, entries, 1)
+	assert.Equal(t, "brew.json", entries[0].Name())
+}
+
+func TestSave_RenameFailure_CleansTemp(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, "brew.json")
+	require.NoError(t, os.Mkdir(target, 0700))
+	keepPath := filepath.Join(target, "keep")
+	require.NoError(t, os.WriteFile(keepPath, []byte("keep"), 0600))
+
+	err := Save(dir, Snapshot{Manager: "brew", Packages: []string{"old"}})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to rename temp snapshot")
+
+	entries, err := os.ReadDir(dir)
+	require.NoError(t, err)
+	require.Len(t, entries, 1)
+	assert.Equal(t, "brew.json", entries[0].Name())
+
+	info, err := os.Stat(target)
+	require.NoError(t, err)
+	assert.True(t, info.IsDir())
+
+	//nolint:gosec // path is a controlled temp file
+	data, err := os.ReadFile(keepPath)
+	require.NoError(t, err)
+	assert.Equal(t, "keep", string(data))
+}
+
+func TestSave_CreateTempError(t *testing.T) {
+	// Attempt to save to an invalid directory (should fail on os.CreateTemp)
 	snap := Snapshot{
 		Manager:  "brew",
 		Packages: []string{"lazygit"},
 	}
 	err := Save("/nonexistent-directory/snapshots", snap)
 	require.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to create temp snapshot")
 }
 
 func TestRotateSnapshotBackups(t *testing.T) {

@@ -135,7 +135,8 @@ func RotateSnapshotBackups(snapDir string, p backup.Policy) (int, error) {
 	return backup.Rotate(snapDir+".*.bak", p)
 }
 
-// Save writes a snapshot as a JSON file to disk.
+// Save writes a snapshot as a JSON file to disk using a same-directory temp
+// file and atomic rename.
 func Save(dir string, snap Snapshot) error {
 	if filepath.Base(snap.Manager) != snap.Manager {
 		return fmt.Errorf("invalid manager name: %s", snap.Manager)
@@ -146,11 +147,33 @@ func Save(dir string, snap Snapshot) error {
 		return fmt.Errorf("failed to marshal snapshot for %s: %w", snap.Manager, err)
 	}
 
-	//nolint:gosec // permissions are restricted to 0600
-	if err := os.WriteFile(path, data, 0600); err != nil {
+	tmpFile, err := os.CreateTemp(dir, fmt.Sprintf(".%s.json.*.tmp", snap.Manager))
+	if err != nil {
+		return fmt.Errorf("failed to create temp snapshot for %s: %w", snap.Manager, err)
+	}
+	tmpName := tmpFile.Name()
+
+	var success bool
+	defer func() {
+		_ = tmpFile.Close()
+		if !success {
+			_ = os.Remove(tmpName)
+		}
+	}()
+
+	if _, err := tmpFile.Write(data); err != nil {
 		return fmt.Errorf("failed to write snapshot for %s: %w", snap.Manager, err)
 	}
 
+	if err := tmpFile.Close(); err != nil {
+		return fmt.Errorf("failed to close temp snapshot for %s: %w", snap.Manager, err)
+	}
+
+	if err := os.Rename(tmpName, path); err != nil {
+		return fmt.Errorf("failed to rename temp snapshot %s to %s: %w", tmpName, path, err)
+	}
+
+	success = true
 	return nil
 }
 
