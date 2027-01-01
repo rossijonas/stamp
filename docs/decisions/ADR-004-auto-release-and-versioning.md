@@ -41,8 +41,12 @@ Use two complementary workflows:
 ### Build Matrix
 - linux/amd64, linux/arm64
 - darwin/amd64, darwin/arm64
+- Built with `CGO_ENABLED=0`; Linux amd64 is statically linked and built with `GOAMD64=v1`, while Darwin binaries remain dynamically linked
 - Archives as `.tar.gz` including README.md and LICENSE
 - Checksums generated via `checksums.txt`
+
+### Build Verification
+GoReleaser runs `scripts/verify-release-artifact.sh` as a post-build hook for every binary before packaging and publishing. The check requires `CGO_ENABLED=0`; for linux/amd64 it also requires `GOAMD64=v1`, static linking, and rejects AVX instructions outside Go's runtime-guarded standard library paths.
 
 ### Version Injection
 Version, commit hash, and build date are injected at build time via ldflags:
@@ -71,6 +75,8 @@ Version, commit hash, and build date are injected at build time via ldflags:
 
 ## Consequences
 - Goreleaser handles changelog generation between tags
+- Releases use `CGO_ENABLED=0` binaries; Linux amd64 is verified static with `GOAMD64=v1`, avoiding host libc and cgo instruction-set leakage
+- A regression in build flags, `GOAMD64`, or unguarded AVX instructions fails the release before artifacts are published
 - Auto-tag workflow must create local tag before goreleaser runs (so goreleaser can detect previous tag for diff)
 - The `--skip=validate` flag was removed — local tag creation makes validation pass
 - Human error in versioning is eliminated for the default path

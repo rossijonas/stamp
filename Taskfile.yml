@@ -24,6 +24,11 @@ tasks:
       - go test -v -race -coverprofile=coverage.out ./...
       - "go tool cover -func=coverage.out | awk -v threshold=90.0 '/total/ {cov=substr($3,1,length($3)-1); if (cov+0 < threshold) {print \"Error: Coverage below \" threshold \"% (\" cov \"%)\"; exit 1} else {print \"Coverage is good (\" cov \"%)\"}}'"
 
+  test:scripts:
+    desc: "Runs release verifier shell tests"
+    cmds:
+      - sh test/scripts/verify-release-artifact_test.sh
+
   test:integration:
     desc: "Run integration smoke tests in Docker across all target platforms"
     deps:
@@ -64,7 +69,7 @@ tasks:
     desc: "Lints shell scripts with shellcheck"
     cmds:
       - "sh -c 'which shellcheck 2>/dev/null || (echo \"shellcheck not installed. Install: sudo dnf install -y shellcheck\" && exit 1)'"
-      - shellcheck -x test/integration/*.sh test/lib/*.sh
+      - shellcheck -x scripts/*.sh test/scripts/*.sh test/integration/*.sh test/lib/*.sh
 
   verify:
     desc: "Verifies module dependencies and checksums"
@@ -98,6 +103,7 @@ tasks:
       - task: check:files
       - task: docs:lint
       - task: test
+      - task: test:scripts
       - task: security
 
   docs:
