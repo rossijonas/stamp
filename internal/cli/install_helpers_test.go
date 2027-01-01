@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"context"
+	"os"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -11,6 +12,15 @@ import (
 	"github.com/rossijonas/stamp/internal/manager"
 	"github.com/rossijonas/stamp/internal/manifest"
 )
+
+// skipIfRoot skips chmod-based failure tests that root permissions bypass.
+// CI runs as a non-root user, so these tests still execute there.
+func skipIfRoot(t *testing.T) {
+	t.Helper()
+	if os.Geteuid() == 0 {
+		t.Skip("permission-based failure cannot be simulated as root")
+	}
+}
 
 func TestCountCasks(t *testing.T) {
 	tests := []struct {

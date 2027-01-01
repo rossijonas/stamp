@@ -56,7 +56,7 @@ func TestLoadConfig_InvalidTOML(t *testing.T) {
 
 func TestLoadConfig_ReadError(t *testing.T) {
 	t.Parallel()
-	_, err := LoadConfig("/proc/1/root/config.toml")
+	_, err := LoadConfig(t.TempDir())
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "failed to read config")
 }
@@ -261,6 +261,7 @@ func TestWriteConfigAtomic_Success(t *testing.T) {
 }
 
 func TestWriteConfigAtomic_CreateTempError(t *testing.T) {
+	skipIfRoot(t)
 	roDir := t.TempDir()
 	//nolint:gosec // simulate a write-protected dir to force a temp-create error
 	require.NoError(t, os.Chmod(roDir, 0500))

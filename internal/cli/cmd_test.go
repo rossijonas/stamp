@@ -117,6 +117,7 @@ func lookupCmd(cmds []*cobra.Command, name string) *cobra.Command {
 }
 
 func TestSaveManifestError(t *testing.T) {
+	skipIfRoot(t)
 	readonlyDir := t.TempDir()
 	//nolint:gosec // intentionally restrictive permissions for test
 	if err := os.Chmod(readonlyDir, 0500); err != nil {
