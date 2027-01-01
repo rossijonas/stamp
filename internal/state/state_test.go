@@ -456,6 +456,7 @@ func TestSave_AtomicReplace(t *testing.T) {
 	require.NoError(t, Save(dir, oldSnap))
 
 	path := filepath.Join(dir, "brew.json")
+	//nolint:gosec // path is a controlled temp file
 	oldFile, err := os.Open(path)
 	require.NoError(t, err)
 	defer func() { _ = oldFile.Close() }()
@@ -510,6 +511,7 @@ func TestSave_RenameFailure_CleansTemp(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, info.IsDir())
 
+	//nolint:gosec // path is a controlled temp file
 	data, err := os.ReadFile(keepPath)
 	require.NoError(t, err)
 	assert.Equal(t, "keep", string(data))
