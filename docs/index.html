@@ -82,8 +82,7 @@ notes = "better git TUI"</code></pre>
     <div class="container section-layout">
       <div class="section-copy">
         <h2 class="section-title">Intent, drift, restore</h2>
-        <p class="section-lead">Record every install, catch packages installed outside Stamp, and rebuild the same environment later.</p>
-        <a class="section-link text-link" href="{{ '/project/features.html' | relative_url }}">Full feature reference</a>
+        <p class="section-lead">Record installs, detect external changes, and rebuild later.</p>
       </div>
 
       <div class="tabs" data-tabs>
@@ -124,7 +123,7 @@ Restore completed successfully</code></pre>
     <div class="container section-layout">
       <div class="section-copy">
         <h2 class="section-title">Fifteen managers, one interface</h2>
-        <p class="section-lead">Stamp registers a manager only when its binary is on <code>$PATH</code>.</p>
+        <p class="section-lead">Registers a manager when its binary is on <code>$PATH</code>.</p>
         <a class="section-link text-link" href="{{ '/getting-started/supported-managers.html' | relative_url }}">Supported managers</a>
       </div>
 
@@ -148,11 +147,44 @@ Restore completed successfully</code></pre>
     </div>
   </section>
 
+  <section class="section">
+    <div class="container section-layout">
+      <div class="section-copy">
+        <h2 class="section-title">More in the box</h2>
+        <p class="section-lead">Repositories, native tools, aliases, and terminal checks.</p>
+        <a class="section-link text-link" href="{{ '/project/features.html' | relative_url }}">Explore all features</a>
+      </div>
+
+      <div class="feature-index">
+        <div class="feature-row">
+          <h3>Repositories</h3>
+          <p>PPAs, taps, and remotes. <code>stamp repo</code> <code>stamp tap</code></p>
+        </div>
+        <div class="feature-row">
+          <h3>Native features</h3>
+          <p>Casks, cache cleanup, orphans, and version pins. <code>stamp provides</code> <code>stamp autoremove</code> <code>stamp clean</code> <code>stamp hold</code></p>
+        </div>
+        <div class="feature-row">
+          <h3>Aliases</h3>
+          <p>Native syntax across managers. <code>stamp show</code> <code>stamp outdated</code> <code>stamp tap</code></p>
+        </div>
+        <div class="feature-row">
+          <h3>Notes and docs</h3>
+          <p>Notes, man pages, and completions. <code>--note</code> <code>stamp man</code> <code>stamp completion</code></p>
+        </div>
+        <div class="feature-row">
+          <h3>System checks</h3>
+          <p>Managers, manifest, and UNIX compliance. <code>stamp doctor</code> <code>NO_COLOR</code> <code>XDG</code></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="usage">
     <div class="container section-layout">
       <div class="section-copy">
         <h2 class="section-title">Start in four steps</h2>
-        <p class="section-lead">Install Stamp, run setup, track what you use, and rebuild later.</p>
+        <p class="section-lead">Install, run setup, track packages, restore anywhere.</p>
         <a class="section-link text-link" href="{{ '/usage/setup.html' | relative_url }}">Setup guide</a>
       </div>
 
@@ -170,7 +202,7 @@ Restore completed successfully</code></pre>
         <li class="step">
           <div class="step-body">
             <h3>Run setup</h3>
-            <p>Installs completions and man pages, creates the manifest and baseline snapshot, then runs doctor.</p>
+            <p>Installs completions, man pages, manifest baseline, and runs doctor.</p>
             <div class="inline-command">
               <code><span class="prompt">$</span> stamp setup</code>
               <button class="copy-button" type="button" data-copy="stamp setup">Copy</button>
@@ -180,7 +212,7 @@ Restore completed successfully</code></pre>
         <li class="step">
           <div class="step-body">
             <h3>Track packages</h3>
-            <p>Install with Stamp, or reconcile packages installed outside it.</p>
+            <p>Install with Stamp, or reconcile external packages.</p>
             <div class="inline-command">
               <code><span class="prompt">$</span> stamp install htop</code>
               <button class="copy-button" type="button" data-copy="stamp install htop">Copy</button>
@@ -190,7 +222,7 @@ Restore completed successfully</code></pre>
         <li class="step">
           <div class="step-body">
             <h3>Restore anywhere</h3>
-            <p>Copy your manifest and run restore.</p>
+            <p>Copy your manifest and restore.</p>
             <div class="inline-command">
               <code><span class="prompt">$</span> cp manifest.toml ~/.config/stamp/ &amp;&amp; stamp restore -y</code>
               <button class="copy-button" type="button" data-copy="cp manifest.toml ~/.config/stamp/ &amp;&amp; stamp restore -y">Copy</button>
@@ -205,7 +237,7 @@ Restore completed successfully</code></pre>
     <div class="container section-layout">
       <div class="section-copy">
         <h2 class="section-title">Built for your terminal</h2>
-        <p class="section-lead">One command checks managers, manifest, configuration, and UNIX compliance.</p>
+        <p class="section-lead">Check managers, manifest, config, and UNIX compliance.</p>
         <a class="section-link text-link" href="{{ '/usage/doctor.html' | relative_url }}">System diagnosis</a>
       </div>
 
@@ -228,13 +260,8 @@ Manifest Integrity:
 
 UNIX Compliance:
   Version:  stamp v0.35.0</code></pre>
-          <p class="surface-caption">Captured at v0.35.0; paths vary by platform.</p>
+          <p class="surface-caption">Captured at v0.35.0.</p>
         </div>
-
-        <ul class="plain-list">
-          <li>XDG Base Directory paths</li>
-          <li>NO_COLOR support</li>
-        </ul>
       </div>
     </div>
   </section>
@@ -243,11 +270,11 @@ UNIX Compliance:
     <div class="container facts-grid">
       <div class="fact">
         <div class="fact-value">15</div>
-        <div class="fact-label">package managers behind one CLI</div>
+        <div class="fact-label">package managers</div>
       </div>
       <div class="fact">
         <div class="fact-value mono">manifest.toml</div>
-        <div class="fact-label">portable record of intent</div>
+        <div class="fact-label">portable intent</div>
       </div>
       <div class="fact">
         <div class="fact-value">Linux and macOS</div>
@@ -255,7 +282,7 @@ UNIX Compliance:
       </div>
       <div class="fact">
         <div class="fact-value">Apache 2.0</div>
-        <div class="fact-label">open source license</div>
+        <div class="fact-label">open source</div>
       </div>
     </div>
   </section>
@@ -264,7 +291,7 @@ UNIX Compliance:
     <div class="container closing-inner">
       <div>
         <h2>Bring it back.</h2>
-        <p>Install Stamp, track what you use, then restore anywhere.</p>
+        <p>Install, track, then restore anywhere.</p>
       </div>
       <div class="closing-install">
         <div class="install-panel">

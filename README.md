@@ -76,7 +76,12 @@ See [Supported Managers](https://gostamp.dev/getting-started/supported-managers.
 - **Intent tracking** with `manifest.toml`: every intentional install is recorded without dependency noise.
 - **Drift detection** with `stamp reconcile`: discover packages installed outside Stamp and add them to the manifest.
 - **One-command restore** with `stamp restore`: rebuild repositories and packages on a new machine.
-- **One interface** across 15 package managers, with familiar aliases like `stamp show` and `stamp outdated`.
+- **One interface** across 15 package managers.
+- **Repository management**: add, list, trust, and remove PPAs, taps, and remotes with `stamp repo` and `stamp tap`.
+- **Native features**: Homebrew casks, `stamp provides`, `stamp autoremove`, cache cleanup, and version pinning with `stamp hold`.
+- **Aliases**: `stamp show`, `stamp outdated`, and `stamp tap` match native manager syntax.
+- **Notes and docs**: `--note` records why; `stamp man` and `stamp completion` ship self-contained docs.
+- **UNIX behavior**: XDG paths, `NO_COLOR`, strict stdout/stderr, and TTY-aware sudo.
 
 Explore the [Feature Reference](docs/project/features.md) and [Aliases Matrix](docs/usage/aliases.md).
 

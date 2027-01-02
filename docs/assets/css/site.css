@@ -531,21 +531,41 @@ html.js .tab-panel + .tab-panel {
   overflow-wrap: anywhere;
 }
 
-/* ─── Doctor and terminal craft ─── */
-.plain-list {
-  display: grid;
-  gap: 0;
-  margin: 1.25rem 0 0;
-  padding: 0;
+/* ─── Feature index ─── */
+.feature-index {
   border-top: 1px solid var(--border);
-  list-style: none;
 }
 
-.plain-list li {
-  padding: 0.65rem 0;
+.feature-row {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  padding: 0.85rem 0;
   border-bottom: 1px solid var(--border);
+}
+
+.feature-row h3 {
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+}
+
+.feature-row p {
   color: var(--text-muted);
   font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.feature-row code {
+  display: inline-block;
+  margin: 0.1rem 0.25rem 0.1rem 0;
+  padding: 0.12rem 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-code);
+  color: var(--text-strong);
+  font-size: 0.78rem;
+  line-height: 1.5;
 }
 
 /* ─── Facts ─── */
@@ -1089,5 +1109,10 @@ html.js .tab-panel + .tab-panel {
 
   .step {
     padding: 1rem 0;
+  }
+
+  .feature-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
   }
 }
