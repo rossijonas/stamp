@@ -1,0 +1,130 @@
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/inter-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/inter-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/inter-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fira Code";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/fira-code-400.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+
+  --font-display: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-label: var(--font-display);
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-code: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --font-mono: var(--font-code);
+
+  --bg: #fbfbfb;
+  --bg-subtle: #f4f4f4;
+  --bg-hover: #eeeeee;
+  --surface: #ffffff;
+  --surface-code: #f6f6f6;
+  --text: #262626;
+  --text-strong: #0a0a0a;
+  --text-muted: #525252;
+  --text-dim: #6b6b6b;
+  --border: #e5e5e5;
+  --border-strong: #c7c7c7;
+  --accent: #0a0a0a;
+  --accent-hover: #000000;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(10, 10, 10, 0.06);
+  --code-prompt: #0a0a0a;
+  --code-comment: #6b6b6b;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+  --header-height: 64px;
+  --page-max: 1240px;
+  --sidebar-width: 260px;
+  --gutter: 1.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --bg: #0c0c0c;
+    --bg-subtle: #121212;
+    --bg-hover: #1b1b1b;
+    --surface: #111111;
+    --surface-code: #151515;
+    --text: #d4d4d4;
+    --text-strong: #f5f5f5;
+    --text-muted: #a3a3a3;
+    --text-dim: #8a8a8a;
+    --border: #262626;
+    --border-strong: #3d3d3d;
+    --accent: #e5e5e5;
+    --accent-hover: #f5f5f5;
+    --accent-contrast: #0c0c0c;
+    --accent-soft: rgba(245, 245, 245, 0.10);
+    --code-prompt: #e5e5e5;
+    --code-comment: #8a8a8a;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0c0c0c;
+  --bg-subtle: #121212;
+  --bg-hover: #1b1b1b;
+  --surface: #111111;
+  --surface-code: #151515;
+  --text: #d4d4d4;
+  --text-strong: #f5f5f5;
+  --text-muted: #a3a3a3;
+  --text-dim: #8a8a8a;
+  --border: #262626;
+  --border-strong: #3d3d3d;
+  --accent: #e5e5e5;
+  --accent-hover: #f5f5f5;
+  --accent-contrast: #0c0c0c;
+  --accent-soft: rgba(245, 245, 245, 0.10);
+  --code-prompt: #e5e5e5;
+  --code-comment: #8a8a8a;
+}

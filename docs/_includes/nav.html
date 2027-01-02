@@ -1,20 +1,19 @@
 <header class="site-header">
-  <div class="inner">
-    <a href="{{ '/' | relative_url }}" class="logo">
-      <img class="logo-dark" src="{{ '/media/stamp-logo-white-nobkg-exp_2.svg' | relative_url }}" alt="Stamp" height="28">
-      <img class="logo-light" src="{{ '/media/stamp-logo-black-nobkg-exp_2.svg' | relative_url }}" alt="Stamp" height="28">
+  <div class="header-inner">
+    <a href="{{ '/' | relative_url }}" class="brand" aria-label="Stamp home">
+      <img class="logo-dark" src="{{ '/media/stamp-wordmark-white.svg' | relative_url }}" alt="Stamp" height="36">
+      <img class="logo-light" src="{{ '/media/stamp-wordmark-black.svg' | relative_url }}" alt="Stamp" height="36">
     </a>
-    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
       <span></span><span></span><span></span>
     </button>
-    <nav>
-      <a href="{{ '/' | relative_url }}">Home</a>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
       <a href="{{ '/' | relative_url }}#features">Features</a>
       <a href="{{ '/' | relative_url }}#usage">Usage</a>
       <a href="{{ '/getting-started/' | relative_url }}">Docs</a>
       <a href="https://github.com/rossijonas/stamp">GitHub</a>
-      <span id="version-pill" hidden></span>
-      <button id="theme-toggle" aria-label="Toggle theme"></button>
+      <span id="version-pill" class="version-pill" hidden></span>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch theme">Theme</button>
     </nav>
   </div>
 </header>

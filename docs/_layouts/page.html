@@ -1,123 +1,143 @@
 ---
 layout: default
 ---
-<div class="docs-wrapper">
-  <aside class="docs-sidebar">
-  <button class="accordion-toggle" aria-expanded="true">Getting Started</button>
-  <div class="accordion-body" style="display: block;">
-    <a href="{{ '/getting-started/' | relative_url }}">Intro</a>
-    <a href="{{ '/getting-started/installation.html' | relative_url }}">Installation</a>
-    <a href="{{ '/getting-started/supported-managers.html' | relative_url }}">Supported Managers</a>
-
-  </div>
-  <button class="accordion-toggle" aria-expanded="false">Usage</button>
-  <div class="accordion-body">
-    <a href="{{ '/usage/' | relative_url }}">Overview</a>
-    <a href="{{ '/usage/setup.html' | relative_url }}">Setup</a>
-    <a href="{{ '/usage/aliases.html' | relative_url }}">Aliases Matrix</a>
-    <a href="{{ '/usage/configuration.html' | relative_url }}">Configuration</a>
-    <a href="{{ '/usage/installing-packages.html' | relative_url }}">Installing Packages</a>
-    <a href="{{ '/usage/installing-repos.html' | relative_url }}">Installing Repos</a>
-    <a href="{{ '/usage/removing-packages.html' | relative_url }}">Removing Packages</a>
-    <a href="{{ '/usage/listing-packages.html' | relative_url }}">Listing Packages</a>
-    <a href="{{ '/usage/managing-manifests.html' | relative_url }}">Manifest Management</a>
-    <a href="{{ '/usage/removing-repos.html' | relative_url }}">Removing Repos</a>
-    <a href="{{ '/usage/reconcile.html' | relative_url }}">Reconciling Changes</a>
-    <a href="{{ '/usage/restore.html' | relative_url }}">Restoring Environment</a>
-    <a href="{{ '/usage/update.html' | relative_url }}">Updating Packages</a>
-    <a href="{{ '/usage/search.html' | relative_url }}">Searching Packages</a>
-    <a href="{{ '/usage/info.html' | relative_url }}">Viewing Package Info</a>
-    <a href="{{ '/usage/clean.html' | relative_url }}">Cleaning Caches</a>
-    <a href="{{ '/usage/autoremove.html' | relative_url }}">Removing Orphans</a>
-    <a href="{{ '/usage/provides.html' | relative_url }}">Finding File Owners</a>
-    <a href="{{ '/usage/hold-unhold.html' | relative_url }}">Version Pinning</a>
-    <a href="{{ '/usage/doctor.html' | relative_url }}">System Diagnosis</a>
-    <a href="{{ '/usage/self-update.html' | relative_url }}">Updating Stamp</a>
-  </div>
-  <button class="accordion-toggle" aria-expanded="false">CLI Reference</button>
-  <div class="accordion-body">
-    <a href="{{ '/usage/stamp.html' | relative_url }}">stamp</a>
-    <button class="sidebar-sub-toggle" aria-expanded="false">auto-reconcile</button>
-    <div class="accordion-body">
-      <a href="{{ '/usage/stamp_auto-reconcile.html' | relative_url }}">overview</a>
-      <a href="{{ '/usage/stamp_auto-reconcile_on.html' | relative_url }}">on</a>
-      <a href="{{ '/usage/stamp_auto-reconcile_off.html' | relative_url }}">off</a>
-    </div>
-    <a href="{{ '/usage/stamp_autoremove.html' | relative_url }}">autoremove</a>
-    <a href="{{ '/usage/stamp_check-update.html' | relative_url }}">check-update</a>
-    <a href="{{ '/usage/stamp_clean.html' | relative_url }}">clean</a>
-    <a href="{{ '/usage/stamp_completion.html' | relative_url }}">completion</a>
-    <a href="{{ '/usage/stamp_doctor.html' | relative_url }}">doctor</a>
-    <a href="{{ '/usage/stamp_setup.html' | relative_url }}">setup</a>
-    <button class="sidebar-sub-toggle" aria-expanded="false">hold</button>
-    <div class="accordion-body">
-      <a href="{{ '/usage/stamp_held.html' | relative_url }}">held</a>
-      <a href="{{ '/usage/stamp_hold.html' | relative_url }}">hold</a>
-      <a href="{{ '/usage/stamp_unhold.html' | relative_url }}">unhold</a>
-    </div>
-    <a href="{{ '/usage/stamp_info.html' | relative_url }}">info</a>
-    <a href="{{ '/usage/stamp_init.html' | relative_url }}">init</a>
-    <a href="{{ '/usage/stamp_install.html' | relative_url }}">install</a>
-    <a href="{{ '/usage/stamp_list.html' | relative_url }}">list</a>
-    <button class="sidebar-sub-toggle" aria-expanded="false">manifest</button>
-    <div class="accordion-body">
-      <a href="{{ '/usage/stamp_manifest.html' | relative_url }}">overview</a>
-      <a href="{{ '/usage/stamp_manifest_history.html' | relative_url }}">history</a>
-      <a href="{{ '/usage/stamp_manifest_diff.html' | relative_url }}">diff</a>
-    </div>
-    <a href="{{ '/usage/stamp_outdated.html' | relative_url }}">outdated</a>
-    <a href="{{ '/usage/stamp_override.html' | relative_url }}">override</a>
-    <button class="sidebar-sub-toggle" aria-expanded="false">man</button>
-    <div class="accordion-body">
-      <a href="{{ '/usage/stamp_man.html' | relative_url }}">overview</a>
-      <a href="{{ '/usage/stamp_man_install.html' | relative_url }}">install</a>
-      <a href="{{ '/usage/stamp_man_check.html' | relative_url }}">check</a>
-    </div>
-    <a href="{{ '/usage/stamp_provides.html' | relative_url }}">provides</a>
-    <a href="{{ '/usage/stamp_reconcile.html' | relative_url }}">reconcile</a>
-    <a href="{{ '/usage/stamp_reinstall.html' | relative_url }}">reinstall</a>
-    <a href="{{ '/usage/stamp_remove.html' | relative_url }}">remove</a>
-    <button class="sidebar-sub-toggle" aria-expanded="false">repo</button>
-    <div class="accordion-body">
-      <a href="{{ '/usage/stamp_repo.html' | relative_url }}">overview</a>
-      <a href="{{ '/usage/stamp_repo_add.html' | relative_url }}">add</a>
-      <a href="{{ '/usage/stamp_repo_list.html' | relative_url }}">list</a>
-      <a href="{{ '/usage/stamp_repo_remove.html' | relative_url }}">remove</a>
-      <a href="{{ '/usage/stamp_repo_trust.html' | relative_url }}">trust</a>
-      <a href="{{ '/usage/stamp_repo_untrust.html' | relative_url }}">untrust</a>
-    </div>
-    <a href="{{ '/usage/stamp_restore.html' | relative_url }}">restore</a>
-    <a href="{{ '/usage/stamp_search.html' | relative_url }}">search</a>
-    <a href="{{ '/usage/stamp_self-update.html' | relative_url }}">self-update</a>
-    <a href="{{ '/usage/stamp_setup.html' | relative_url }}">setup</a>
-    <button class="sidebar-sub-toggle" aria-expanded="false">tap</button>
-    <div class="accordion-body">
-      <a href="{{ '/usage/stamp_tap.html' | relative_url }}">add</a>
-      <a href="{{ '/usage/stamp_taps.html' | relative_url }}">list</a>
-      <a href="{{ '/usage/stamp_untap.html' | relative_url }}">remove</a>
-    </div>
-    <a href="{{ '/usage/stamp_untrack.html' | relative_url }}">untrack</a>
-    <a href="{{ '/usage/stamp_update.html' | relative_url }}">update</a>
-  </div>
-  <button class="accordion-toggle" aria-expanded="false">Project & History</button>
-  <div class="accordion-body">
-    <a href="{{ '/project/about.html' | relative_url }}">About / Vision</a>
-    <a href="{{ '/project/spec.html' | relative_url }}">Technical Spec</a>
-    <a href="{{ '/project/package-spec-audit.html' | relative_url }}">Package Specification Support</a>
-    <a href="{{ '/project/features.html' | relative_url }}">Feature Reference</a>
-    <a href="{{ '/INTEGRATION_TEST_COVERAGE.html' | relative_url }}">Test Coverage</a>
-    <a href="{{ '/history/os-manager-matrix.html' | relative_url }}">OS × Manager Matrix</a>
-    <a href="{{ '/decisions/' | relative_url }}">Architecture Decisions</a>
-
-  </div>
-  <button class="accordion-toggle" aria-expanded="false">Community</button>
-  <div class="accordion-body">
-    <a href="https://github.com/rossijonas/stamp/blob/main/CONTRIBUTING.md">Contributing</a>
-    <a href="https://github.com/rossijonas/stamp/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a>
-    <a href="https://github.com/rossijonas/stamp/blob/main/LICENSE">License</a>
-    <a href="https://github.com/rossijonas/stamp">GitHub</a>
+<div class="docs-shell">
+  <aside class="docs-sidebar" aria-label="Documentation">
+    <details class="nav-group" open>
+      <summary>Getting Started</summary>
+      <div class="nav-links">
+        <a href="{{ '/getting-started/' | relative_url }}">Intro</a>
+        <a href="{{ '/getting-started/installation.html' | relative_url }}">Installation</a>
+        <a href="{{ '/getting-started/supported-managers.html' | relative_url }}">Supported Managers</a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary>Usage</summary>
+      <div class="nav-links">
+        <a href="{{ '/usage/' | relative_url }}">Overview</a>
+        <a href="{{ '/usage/setup.html' | relative_url }}">Setup</a>
+        <a href="{{ '/usage/aliases.html' | relative_url }}">Aliases Matrix</a>
+        <a href="{{ '/usage/configuration.html' | relative_url }}">Configuration</a>
+        <a href="{{ '/usage/installing-packages.html' | relative_url }}">Installing Packages</a>
+        <a href="{{ '/usage/installing-repos.html' | relative_url }}">Installing Repos</a>
+        <a href="{{ '/usage/removing-packages.html' | relative_url }}">Removing Packages</a>
+        <a href="{{ '/usage/listing-packages.html' | relative_url }}">Listing Packages</a>
+        <a href="{{ '/usage/managing-manifests.html' | relative_url }}">Manifest Management</a>
+        <a href="{{ '/usage/removing-repos.html' | relative_url }}">Removing Repos</a>
+        <a href="{{ '/usage/reconcile.html' | relative_url }}">Reconciling Changes</a>
+        <a href="{{ '/usage/restore.html' | relative_url }}">Restoring Environment</a>
+        <a href="{{ '/usage/update.html' | relative_url }}">Updating Packages</a>
+        <a href="{{ '/usage/search.html' | relative_url }}">Searching Packages</a>
+        <a href="{{ '/usage/info.html' | relative_url }}">Viewing Package Info</a>
+        <a href="{{ '/usage/clean.html' | relative_url }}">Cleaning Caches</a>
+        <a href="{{ '/usage/autoremove.html' | relative_url }}">Removing Orphans</a>
+        <a href="{{ '/usage/provides.html' | relative_url }}">Finding File Owners</a>
+        <a href="{{ '/usage/hold-unhold.html' | relative_url }}">Version Pinning</a>
+        <a href="{{ '/usage/doctor.html' | relative_url }}">System Diagnosis</a>
+        <a href="{{ '/usage/self-update.html' | relative_url }}">Updating Stamp</a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary>CLI Reference</summary>
+      <div class="nav-links">
+        <a href="{{ '/usage/stamp.html' | relative_url }}">stamp</a>
+        <details class="nav-subgroup">
+          <summary>auto-reconcile</summary>
+          <div class="nav-sublinks">
+            <a href="{{ '/usage/stamp_auto-reconcile.html' | relative_url }}">overview</a>
+            <a href="{{ '/usage/stamp_auto-reconcile_on.html' | relative_url }}">on</a>
+            <a href="{{ '/usage/stamp_auto-reconcile_off.html' | relative_url }}">off</a>
+          </div>
+        </details>
+        <a href="{{ '/usage/stamp_autoremove.html' | relative_url }}">autoremove</a>
+        <a href="{{ '/usage/stamp_check-update.html' | relative_url }}">check-update</a>
+        <a href="{{ '/usage/stamp_clean.html' | relative_url }}">clean</a>
+        <a href="{{ '/usage/stamp_completion.html' | relative_url }}">completion</a>
+        <a href="{{ '/usage/stamp_doctor.html' | relative_url }}">doctor</a>
+        <details class="nav-subgroup">
+          <summary>hold</summary>
+          <div class="nav-sublinks">
+            <a href="{{ '/usage/stamp_held.html' | relative_url }}">held</a>
+            <a href="{{ '/usage/stamp_hold.html' | relative_url }}">hold</a>
+            <a href="{{ '/usage/stamp_unhold.html' | relative_url }}">unhold</a>
+          </div>
+        </details>
+        <a href="{{ '/usage/stamp_info.html' | relative_url }}">info</a>
+        <a href="{{ '/usage/stamp_init.html' | relative_url }}">init</a>
+        <a href="{{ '/usage/stamp_install.html' | relative_url }}">install</a>
+        <a href="{{ '/usage/stamp_list.html' | relative_url }}">list</a>
+        <details class="nav-subgroup">
+          <summary>manifest</summary>
+          <div class="nav-sublinks">
+            <a href="{{ '/usage/stamp_manifest.html' | relative_url }}">overview</a>
+            <a href="{{ '/usage/stamp_manifest_history.html' | relative_url }}">history</a>
+            <a href="{{ '/usage/stamp_manifest_diff.html' | relative_url }}">diff</a>
+          </div>
+        </details>
+        <a href="{{ '/usage/stamp_outdated.html' | relative_url }}">outdated</a>
+        <a href="{{ '/usage/stamp_override.html' | relative_url }}">override</a>
+        <details class="nav-subgroup">
+          <summary>man</summary>
+          <div class="nav-sublinks">
+            <a href="{{ '/usage/stamp_man.html' | relative_url }}">overview</a>
+            <a href="{{ '/usage/stamp_man_install.html' | relative_url }}">install</a>
+            <a href="{{ '/usage/stamp_man_check.html' | relative_url }}">check</a>
+          </div>
+        </details>
+        <a href="{{ '/usage/stamp_provides.html' | relative_url }}">provides</a>
+        <a href="{{ '/usage/stamp_reconcile.html' | relative_url }}">reconcile</a>
+        <a href="{{ '/usage/stamp_reinstall.html' | relative_url }}">reinstall</a>
+        <a href="{{ '/usage/stamp_remove.html' | relative_url }}">remove</a>
+        <details class="nav-subgroup">
+          <summary>repo</summary>
+          <div class="nav-sublinks">
+            <a href="{{ '/usage/stamp_repo.html' | relative_url }}">overview</a>
+            <a href="{{ '/usage/stamp_repo_add.html' | relative_url }}">add</a>
+            <a href="{{ '/usage/stamp_repo_list.html' | relative_url }}">list</a>
+            <a href="{{ '/usage/stamp_repo_remove.html' | relative_url }}">remove</a>
+            <a href="{{ '/usage/stamp_repo_trust.html' | relative_url }}">trust</a>
+            <a href="{{ '/usage/stamp_repo_untrust.html' | relative_url }}">untrust</a>
+          </div>
+        </details>
+        <a href="{{ '/usage/stamp_restore.html' | relative_url }}">restore</a>
+        <a href="{{ '/usage/stamp_search.html' | relative_url }}">search</a>
+        <a href="{{ '/usage/stamp_self-update.html' | relative_url }}">self-update</a>
+        <a href="{{ '/usage/stamp_setup.html' | relative_url }}">setup</a>
+        <details class="nav-subgroup">
+          <summary>tap</summary>
+          <div class="nav-sublinks">
+            <a href="{{ '/usage/stamp_tap.html' | relative_url }}">add</a>
+            <a href="{{ '/usage/stamp_taps.html' | relative_url }}">list</a>
+            <a href="{{ '/usage/stamp_untap.html' | relative_url }}">remove</a>
+          </div>
+        </details>
+        <a href="{{ '/usage/stamp_untrack.html' | relative_url }}">untrack</a>
+        <a href="{{ '/usage/stamp_update.html' | relative_url }}">update</a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary>Project &amp; History</summary>
+      <div class="nav-links">
+        <a href="{{ '/project/about.html' | relative_url }}">About / Vision</a>
+        <a href="{{ '/project/spec.html' | relative_url }}">Technical Spec</a>
+        <a href="{{ '/project/package-spec-audit.html' | relative_url }}">Package Specification Support</a>
+        <a href="{{ '/project/features.html' | relative_url }}">Feature Reference</a>
+        <a href="{{ '/INTEGRATION_TEST_COVERAGE.html' | relative_url }}">Test Coverage</a>
+        <a href="{{ '/history/os-manager-matrix.html' | relative_url }}">OS × Manager Matrix</a>
+        <a href="{{ '/decisions/' | relative_url }}">Architecture Decisions</a>
+      </div>
+    </details>
+    <details class="nav-group">
+      <summary>Community</summary>
+      <div class="nav-links">
+        <a href="https://github.com/rossijonas/stamp/blob/main/CONTRIBUTING.md">Contributing</a>
+        <a href="https://github.com/rossijonas/stamp/blob/main/CODE_OF_CONDUCT.md">Code of Conduct</a>
+        <a href="https://github.com/rossijonas/stamp/blob/main/LICENSE">License</a>
+        <a href="https://github.com/rossijonas/stamp">GitHub</a>
+      </div>
+    </details>
   </aside>
-  <main class="docs-content">
+  <main class="docs-content" id="main-content" tabindex="-1">
     {{ content }}
   </main>
 </div>
