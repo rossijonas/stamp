@@ -277,7 +277,7 @@ func restoreSaveSnapshots(ctx context.Context, w io.Writer, adapters []manager.A
 	if err != nil {
 		return
 	}
-	currentSnaps, err := state.Current(ctx, adapters)
+	currentSnaps, err := state.Current(ctx, snapshotListers(adapters))
 	if err != nil {
 		return
 	}

@@ -9,6 +9,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/rossijonas/stamp/internal/repository"
 )
 
 var validPkgNameRegex = regexp.MustCompile(`^[a-zA-Z0-9_][a-zA-Z0-9_\-\.\+]*$`)
@@ -192,10 +194,7 @@ func ValidatePackageForManager(managerName, pkg string) error {
 }
 
 // RepositoryInfo holds the name and URL of a third-party repository.
-type RepositoryInfo struct {
-	Name string `json:"name"`
-	URL  string `json:"url,omitempty"`
-}
+type RepositoryInfo = repository.Info
 
 // UpdateInfo holds the package name and version details for available updates.
 type UpdateInfo struct {

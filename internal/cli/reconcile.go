@@ -87,7 +87,7 @@ func prepareReconcile(cmd *cobra.Command, adapters []manager.Adapter) (snapDir s
 		return "", nil, nil, nil, err
 	}
 
-	currentSnaps, warnings = state.CurrentBestEffort(cmd.Context(), adapters)
+	currentSnaps, warnings = state.CurrentBestEffort(cmd.Context(), snapshotListers(adapters))
 	if len(currentSnaps) == 0 && len(warnings) > 0 {
 		return "", nil, nil, nil, fmt.Errorf("failed to fetch current package state: %s", strings.Join(warnings, "; "))
 	}

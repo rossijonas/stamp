@@ -33,6 +33,14 @@ func filterAdapters(adapters []manager.Adapter, managerFlag string) ([]manager.A
 	return []manager.Adapter{found}, nil
 }
 
+func snapshotListers(adapters []manager.Adapter) []state.Lister {
+	listers := make([]state.Lister, len(adapters))
+	for i, adapter := range adapters {
+		listers[i] = adapter
+	}
+	return listers
+}
+
 func loadOldSnapshots(adapters []manager.Adapter, snapDir string) ([]state.Snapshot, error) {
 	oldSnaps := make([]state.Snapshot, 0, len(adapters))
 	for _, a := range adapters {
