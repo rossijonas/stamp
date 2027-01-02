@@ -228,11 +228,6 @@ func (m *Go) Info(ctx context.Context, pkg string) (string, error) {
 	return string(out), nil
 }
 
-// Doctor returns an error since go has no native diagnostic command.
-func (m *Go) Doctor(_ context.Context) (string, error) {
-	return "", fmt.Errorf("doctor not supported for go")
-}
-
 // Update runs go install <pkg>@latest for a single package, or
 // reinstalls all tools with recoverable module paths for batch.
 func (m *Go) Update(ctx context.Context, pkg string) error {
@@ -270,11 +265,6 @@ func (m *Go) Update(ctx context.Context, pkg string) error {
 	return errors.Join(errs...)
 }
 
-// CheckUpdate returns an error since go has no check-update command.
-func (m *Go) CheckUpdate(_ context.Context, _ string) ([]UpdateInfo, error) {
-	return nil, fmt.Errorf("%w", ErrCheckUnsupported)
-}
-
 // Refresh is a no-op for go.
 func (m *Go) Refresh(_ context.Context) error {
 	return nil
@@ -293,34 +283,4 @@ func (m *Go) RemoveRepo(_ context.Context, _ string) error {
 // ListRepos returns an empty list since go has no concept of repositories.
 func (m *Go) ListRepos(_ context.Context) ([]RepositoryInfo, error) {
 	return nil, nil
-}
-
-// Provides returns an error since go has no provides command.
-func (m *Go) Provides(_ context.Context, _ string) ([]string, error) {
-	return nil, fmt.Errorf("%w: provides not supported for go", ErrNotSupported)
-}
-
-// AutoRemove returns an error since go has no autoremove command.
-func (m *Go) AutoRemove(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("%w: autoremove not supported for go", ErrNotSupported)
-}
-
-// Clean returns an error since go has no cache clean command.
-func (m *Go) Clean(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("%w: clean not supported for go", ErrNotSupported)
-}
-
-// Hold returns an error since go has no hold command.
-func (m *Go) Hold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: hold not supported for go", ErrNotSupported)
-}
-
-// Unhold returns an error since go has no unhold command.
-func (m *Go) Unhold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: unhold not supported for go", ErrNotSupported)
-}
-
-// ListHeld returns an error since go has no hold command.
-func (m *Go) ListHeld(_ context.Context) ([]string, error) {
-	return nil, fmt.Errorf("%w: hold not supported for go", ErrNotSupported)
 }

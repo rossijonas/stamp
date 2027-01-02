@@ -107,14 +107,20 @@ func TestConsent_AllAdaptersRefuse(t *testing.T) {
 			refusesWithoutConsent(t, a.Update(ctx, ""))
 			refusesWithoutConsent(t, a.AddRepo(ctx, "repo", ""))
 			refusesWithoutConsent(t, a.RemoveRepo(ctx, "repo"))
-			if _, err := a.AutoRemove(ctx, false); err != nil {
-				refusesWithoutConsent(t, err)
+			if remover, ok := a.(AutoRemover); ok {
+				if _, err := remover.AutoRemove(ctx, false); err != nil {
+					refusesWithoutConsent(t, err)
+				}
 			}
-			if _, err := a.Clean(ctx, false); err != nil {
-				refusesWithoutConsent(t, err)
+			if cleaner, ok := a.(Cleaner); ok {
+				if _, err := cleaner.Clean(ctx, false); err != nil {
+					refusesWithoutConsent(t, err)
+				}
 			}
-			refusesWithoutConsent(t, a.Hold(ctx, "pkg"))
-			refusesWithoutConsent(t, a.Unhold(ctx, "pkg"))
+			if holder, ok := a.(Holder); ok {
+				refusesWithoutConsent(t, holder.Hold(ctx, "pkg"))
+				refusesWithoutConsent(t, holder.Unhold(ctx, "pkg"))
+			}
 		})
 	}
 }
@@ -145,25 +151,34 @@ func TestConsent_AllAdaptersAccept(t *testing.T) {
 		t.Run(a.Name(), func(t *testing.T) {
 			// Validation may reject some inputs; the point is that the consent
 			// guard does not block: any error must NOT be ErrConfirmationRequired.
-			for _, op := range []func() error{
+			ops := []func() error{
 				func() error { return a.Install(ctx, "pkg") },
 				func() error { return a.Reinstall(ctx, "pkg") },
 				func() error { return a.Remove(ctx, "pkg") },
 				func() error { return a.Update(ctx, "") },
 				func() error { return a.AddRepo(ctx, "repo", "") },
 				func() error { return a.RemoveRepo(ctx, "repo") },
-				func() error { return a.Hold(ctx, "pkg") },
-				func() error { return a.Unhold(ctx, "pkg") },
-			} {
+			}
+			if holder, ok := a.(Holder); ok {
+				ops = append(ops,
+					func() error { return holder.Hold(ctx, "pkg") },
+					func() error { return holder.Unhold(ctx, "pkg") },
+				)
+			}
+			for _, op := range ops {
 				err := op()
 				require.NotErrorIs(t, err, ErrConfirmationRequired,
 					"operation refused despite explicit consent")
 			}
-			if _, err := a.AutoRemove(ctx, false); err != nil {
-				require.NotErrorIs(t, err, ErrConfirmationRequired)
+			if remover, ok := a.(AutoRemover); ok {
+				if _, err := remover.AutoRemove(ctx, false); err != nil {
+					require.NotErrorIs(t, err, ErrConfirmationRequired)
+				}
 			}
-			if _, err := a.Clean(ctx, false); err != nil {
-				require.NotErrorIs(t, err, ErrConfirmationRequired)
+			if cleaner, ok := a.(Cleaner); ok {
+				if _, err := cleaner.Clean(ctx, false); err != nil {
+					require.NotErrorIs(t, err, ErrConfirmationRequired)
+				}
 			}
 		})
 	}

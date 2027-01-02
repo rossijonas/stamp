@@ -255,14 +255,6 @@ func TestAPT_Info_AptGet(t *testing.T) {
 	assert.Equal(t, "Package: htop\nVersion: 3.2.1\n", res)
 }
 
-func TestAPT_Doctor_NotSupported(t *testing.T) {
-	t.Parallel()
-	manager := NewAPT("apt")
-	_, err := manager.Doctor(WithYes(context.Background()))
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "doctor not supported")
-}
-
 func TestAPT_ListRepos(t *testing.T) {
 	oldDir := aptSourcesDir
 	oldFile := aptSourcesFile

@@ -396,11 +396,7 @@ func TestGo_UnsupportedOperations(t *testing.T) {
 	mgr := NewGo()
 	ctx := WithYes(context.Background())
 
-	_, err := mgr.Doctor(ctx)
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "not supported")
-
-	err = mgr.AddRepo(ctx, "repo", "url")
+	err := mgr.AddRepo(ctx, "repo", "url")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "not supported")
 
@@ -607,14 +603,6 @@ func TestValidateModulePath(t *testing.T) {
 	}
 }
 
-func TestGo_CheckUpdate_Unsupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewGo()
-	_, err := mgr.CheckUpdate(WithYes(context.Background()), "")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrCheckUnsupported)
-}
-
 func TestGo_GoBinDir_AllErrors(t *testing.T) {
 	mgr := NewGo()
 	mgr.exec = func(_ context.Context, _ string, _ ...string) ([]byte, error) {
@@ -631,54 +619,6 @@ func TestGo_Name(t *testing.T) {
 	t.Parallel()
 	mgr := NewGo()
 	assert.Equal(t, "go", mgr.Name())
-}
-
-func TestGo_ProvidesNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewGo()
-	_, err := mgr.Provides(WithYes(context.Background()), "htop")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestGo_AutoRemoveNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewGo()
-	_, err := mgr.AutoRemove(WithYes(context.Background()), false)
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestGo_CleanNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewGo()
-	_, err := mgr.Clean(WithYes(context.Background()), false)
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestGo_Hold_NotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewGo()
-	err := mgr.Hold(WithYes(context.Background()), "nginx")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestGo_Unhold_NotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewGo()
-	err := mgr.Unhold(WithYes(context.Background()), "nginx")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestGo_ListHeld_NotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewGo()
-	_, err := mgr.ListHeld(WithYes(context.Background()))
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
 }
 
 func TestGo_Remove_ExecError(t *testing.T) {

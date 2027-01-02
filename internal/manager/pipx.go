@@ -143,11 +143,6 @@ func filterPipxInfo(output []byte, pkg string) (string, error) {
 	return string(entry), nil
 }
 
-// Doctor returns an error since pipx has no native diagnostic command.
-func (m *Pipx) Doctor(_ context.Context) (string, error) {
-	return "", fmt.Errorf("doctor not supported for pipx")
-}
-
 // Update runs pipx upgrade for a single package or upgrade-all for batch.
 func (m *Pipx) Update(ctx context.Context, pkg string) error {
 	if err := requireConsent(ctx); err != nil {
@@ -170,11 +165,6 @@ func (m *Pipx) Update(ctx context.Context, pkg string) error {
 	return nil
 }
 
-// CheckUpdate returns an error since pipx has no check-update command.
-func (m *Pipx) CheckUpdate(_ context.Context, _ string) ([]UpdateInfo, error) {
-	return nil, fmt.Errorf("%w", ErrCheckUnsupported)
-}
-
 // Refresh is a no-op for pipx.
 func (m *Pipx) Refresh(_ context.Context) error {
 	return nil
@@ -193,34 +183,4 @@ func (m *Pipx) RemoveRepo(_ context.Context, _ string) error {
 // ListRepos returns an empty list since pipx has no concept of repositories.
 func (m *Pipx) ListRepos(_ context.Context) ([]RepositoryInfo, error) {
 	return nil, nil
-}
-
-// Provides returns an error since pipx has no provides command.
-func (m *Pipx) Provides(_ context.Context, _ string) ([]string, error) {
-	return nil, fmt.Errorf("%w: provides not supported for pipx", ErrNotSupported)
-}
-
-// AutoRemove returns an error since pipx has no autoremove command.
-func (m *Pipx) AutoRemove(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("%w: autoremove not supported for pipx", ErrNotSupported)
-}
-
-// Clean returns an error since pipx has no cache clean command.
-func (m *Pipx) Clean(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("%w: clean not supported for pipx", ErrNotSupported)
-}
-
-// Hold returns an error since pipx has no hold command.
-func (m *Pipx) Hold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: hold not supported for pipx", ErrNotSupported)
-}
-
-// Unhold returns an error since pipx has no unhold command.
-func (m *Pipx) Unhold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: unhold not supported for pipx", ErrNotSupported)
-}
-
-// ListHeld returns an error since pipx has no hold command.
-func (m *Pipx) ListHeld(_ context.Context) ([]string, error) {
-	return nil, fmt.Errorf("%w: hold not supported for pipx", ErrNotSupported)
 }

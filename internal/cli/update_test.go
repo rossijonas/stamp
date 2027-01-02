@@ -309,6 +309,15 @@ func TestUpdateCmd_CheckOnly_Unsupported(t *testing.T) {
 	assert.Contains(t, output, "pipx: cannot preview updates")
 }
 
+func TestUpdateCmd_CheckOnly_MissingCapability(t *testing.T) {
+	adapters := []manager.Adapter{
+		coreOnlyAdapter{Adapter: &mockAdapter{name: "pipx"}},
+	}
+	buf, err := execUpdateCmd(t, []string{"update", "--check"}, adapters)
+	require.NoError(t, err)
+	assert.Contains(t, buf.String(), "pipx: cannot preview updates")
+}
+
 func TestUpdateCmd_CheckYConflict(t *testing.T) {
 	_, err := execUpdateCmd(t, []string{"update", "--check", "-y"}, []manager.Adapter{})
 	require.Error(t, err)

@@ -203,8 +203,9 @@ type UpdateInfo struct {
 	AvailableVersion string `json:"available_version,omitempty"`
 }
 
-// ErrCheckUnsupported is returned by CheckUpdate when the adapter has no native
-// "check for updates" command (e.g. pipx, uv, go).
+// ErrCheckUnsupported is returned by UpdateChecker.CheckUpdate when a native
+// check command is conditionally unavailable, and by the CLI when an adapter
+// does not implement UpdateChecker.
 var ErrCheckUnsupported = errors.New("check not supported")
 
 // ErrNotSupported is returned by adapter methods that are not supported
@@ -256,8 +257,58 @@ type ReliabilityReporter interface {
 	ReconcileReliability() ReconcileReliability
 }
 
-// Adapter abstracts operations for different underlying package managers
-// like dnf, brew, and flatpak.
+// Holder is implemented by adapters that can pin and inspect package versions.
+type Holder interface {
+	// Hold pins a package at its current version to prevent upgrades.
+	Hold(ctx context.Context, pkg string) error
+
+	// Unhold removes a version pin, allowing the package to be upgraded.
+	Unhold(ctx context.Context, pkg string) error
+
+	// ListHeld returns the list of currently held/pinned packages.
+	ListHeld(ctx context.Context) ([]string, error)
+}
+
+// ProvidesReporter is implemented by adapters that support Provides queries.
+type ProvidesReporter interface {
+	// Provides searches for which package provides the given file.
+	// Returns the raw output lines from the native command.
+	Provides(ctx context.Context, query string) ([]string, error)
+}
+
+// AutoRemover is implemented by adapters that can remove orphaned dependencies.
+type AutoRemover interface {
+	// AutoRemove removes orphaned/unused dependencies.
+	// If dryRun is true, returns the list of packages that would be removed
+	// without actually removing them.
+	AutoRemove(ctx context.Context, dryRun bool) ([]string, error)
+}
+
+// Cleaner is implemented by adapters that can clean locally cached package files.
+type Cleaner interface {
+	// Clean removes locally cached package files (e.g. download cache).
+	// If dryRun is true, returns what would be cleaned without deleting.
+	Clean(ctx context.Context, dryRun bool) ([]string, error)
+}
+
+// UpdateChecker is implemented by adapters that can report available updates.
+type UpdateChecker interface {
+	// CheckUpdate returns a list of available updates for this manager.
+	// If pkg is non-empty, scopes the check to that package.
+	// Returns err = nil + empty slice if up to date.
+	// Returns ErrCheckUnsupported for conditional unsupported cases.
+	CheckUpdate(ctx context.Context, pkg string) ([]UpdateInfo, error)
+}
+
+// DoctorReporter is implemented by adapters that have native diagnostics.
+type DoctorReporter interface {
+	// Doctor runs the native diagnostic command for the package manager.
+	Doctor(ctx context.Context) (string, error)
+}
+
+// Adapter is the core 12-method contract implemented by every package manager.
+// Optional operations live in Holder, ProvidesReporter, AutoRemover, Cleaner,
+// UpdateChecker, and DoctorReporter.
 type Adapter interface {
 	// Name returns the identifier of the package manager (e.g., "dnf", "brew").
 	Name() string
@@ -290,51 +341,14 @@ type Adapter interface {
 	// Info queries the native package manager for details on the given package.
 	Info(ctx context.Context, pkg string) (string, error)
 
-	// Doctor runs the native diagnostic command for the package manager.
-	Doctor(ctx context.Context) (string, error)
-
 	// Update runs the native system upgrade command for this package manager.
 	// If pkg is non-empty, updates only that package instead of all packages.
 	Update(ctx context.Context, pkg string) error
-
-	// CheckUpdate returns a list of available updates for this manager.
-	// If pkg is non-empty, scopes the check to that package.
-	// Returns err = nil + empty slice if up to date.
-	// Returns ErrCheckUnsupported if the manager has no native check command.
-	CheckUpdate(ctx context.Context, pkg string) ([]UpdateInfo, error)
 
 	// Refresh syncs the package manager's metadata (e.g., apt update, pacman -Sy).
 	// Called once before CheckUpdate to ensure fresh results.
 	// Returns nil for managers that do not require explicit refresh.
 	Refresh(ctx context.Context) error
-
-	// Provides searches for which package provides the given file.
-	// Returns the raw output lines from the native command.
-	// Returns ErrNotSupported if the manager has no provides command.
-	Provides(ctx context.Context, query string) ([]string, error)
-
-	// AutoRemove removes orphaned/unused dependencies.
-	// If dryRun is true, returns the list of packages that would be removed
-	// without actually removing them.
-	// Returns ErrNotSupported if the manager has no autoremove command.
-	AutoRemove(ctx context.Context, dryRun bool) ([]string, error)
-
-	// Clean removes locally cached package files (e.g. download cache).
-	// If dryRun is true, returns what would be cleaned without deleting.
-	// Returns ErrNotSupported if the manager has no cache clean command.
-	Clean(ctx context.Context, dryRun bool) ([]string, error)
-
-	// Hold pins a package at its current version to prevent upgrades.
-	// Returns ErrNotSupported if the manager has no hold command.
-	Hold(ctx context.Context, pkg string) error
-
-	// Unhold removes a version pin, allowing the package to be upgraded.
-	// Returns ErrNotSupported if the manager has no unhold command.
-	Unhold(ctx context.Context, pkg string) error
-
-	// ListHeld returns the list of currently held/pinned packages.
-	// Returns ErrNotSupported if the manager has no hold command.
-	ListHeld(ctx context.Context) ([]string, error)
 }
 
 // Preview describes what a destructive operation would do, rendered by the

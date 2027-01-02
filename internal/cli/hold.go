@@ -39,7 +39,11 @@ Supported managers: apt (apt-mark), dnf (dnf versionlock), pacman/paru/yay (Igno
 			}
 
 			return applyFirstSupported(cmd, args[0], targets, "Hold", "held", func(a manager.Adapter) error {
-				return a.Hold(manager.WithYes(cmd.Context()), args[0])
+				holder, ok := a.(manager.Holder)
+				if !ok {
+					return manager.ErrNotSupported
+				}
+				return holder.Hold(manager.WithYes(cmd.Context()), args[0])
 			})
 		},
 	}
@@ -73,7 +77,11 @@ Supported managers: apt (apt-mark), dnf (dnf versionlock), pacman/paru/yay (Igno
 			}
 
 			return applyFirstSupported(cmd, args[0], targets, "Unhold", "unheld", func(a manager.Adapter) error {
-				return a.Unhold(manager.WithYes(cmd.Context()), args[0])
+				holder, ok := a.(manager.Holder)
+				if !ok {
+					return manager.ErrNotSupported
+				}
+				return holder.Unhold(manager.WithYes(cmd.Context()), args[0])
 			})
 		},
 	}
@@ -154,7 +162,11 @@ func applyFirstSupported(cmd *cobra.Command, pkg string, targets []manager.Adapt
 func collectHeld(cmd *cobra.Command, targets []manager.Adapter) []string {
 	var results []string
 	for _, a := range targets {
-		pkgs, err := a.ListHeld(cmd.Context())
+		holder, ok := a.(manager.Holder)
+		if !ok {
+			continue
+		}
+		pkgs, err := holder.ListHeld(cmd.Context())
 		if err != nil {
 			if errors.Is(err, manager.ErrNotSupported) {
 				continue

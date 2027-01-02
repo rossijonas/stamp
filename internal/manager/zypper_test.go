@@ -211,14 +211,6 @@ func TestZypper_Update(t *testing.T) {
 	}
 }
 
-func TestZypper_Doctor(t *testing.T) {
-	t.Parallel()
-	mgr := NewZypper()
-	mgr.exec = mockExecutorHelper("", assert.AnError)
-	_, err := mgr.Doctor(WithYes(context.Background()))
-	require.Error(t, err)
-}
-
 func TestZypper_AddRepoNotSupported(t *testing.T) {
 	t.Parallel()
 	mgr := NewZypper()
@@ -330,28 +322,4 @@ func TestParseZypperListUpdates(t *testing.T) {
 	require.Len(t, updates, 2)
 	assert.Equal(t, "htop", updates[0].Package)
 	assert.Equal(t, "git", updates[1].Package)
-}
-
-func TestZypper_HoldNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewZypper()
-	err := mgr.Hold(WithYes(context.Background()), "nginx")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestZypper_UnholdNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewZypper()
-	err := mgr.Unhold(WithYes(context.Background()), "nginx")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestZypper_ListHeldNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewZypper()
-	_, err := mgr.ListHeld(WithYes(context.Background()))
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
 }

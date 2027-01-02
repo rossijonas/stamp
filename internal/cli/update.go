@@ -80,42 +80,51 @@ func runCheck(ctx context.Context, w io.Writer, adapters []manager.Adapter, pkg 
 	}
 
 	for _, a := range adapters {
-		phaser, phased := a.(manager.UpdatePhaser)
-		if !phased {
-			updates, err := a.CheckUpdate(ctx, pkg)
-			results = append(results, checkResult{Name: a.Name(), Updates: updates, Err: err})
-			continue
-		}
-
-		updates, err := phaser.CheckUser(ctx, pkg)
-		results = append(results, checkResult{Name: a.Name(), Updates: updates, Err: err})
-
-		if flatpakUserOnly {
-			continue
-		}
-		hasSystemRefs, refErr := phaser.HasSystemRefs(ctx, pkg)
-		if refErr != nil {
-			_, _ = fmt.Fprintf(w, "  ⚠ %s: could not check system scope: %v\n", a.Name(), refErr)
-			continue
-		}
-		if !hasSystemRefs {
-			continue
-		}
-		if !isTerminal(stdin) {
-			_, _ = fmt.Fprintf(w, "  %s: system check skipped (authentication required)\n", a.Name())
-			continue
-		}
-		if !warnedPolkit && needsPolkitAuth(ctx) {
-			warnedPolkit = true
-			_, _ = fmt.Fprintf(w, "  warning: polkit authentication may be required for %s system checks; without an agent the prompt appears in this terminal\n", a.Name())
-		}
-		_, _ = fmt.Fprintf(w, "▪ %s system check — authentication may be required (polkit)\n", a.Name())
-		sysUpdates, sysErr := phaser.CheckSystem(ctx, pkg)
-		results = append(results, checkResult{Name: a.Name() + " (system)", Updates: sysUpdates, Err: sysErr})
+		results = append(results, checkAdapter(ctx, w, a, pkg, stdin, flatpakUserOnly, &warnedPolkit)...)
 	}
 
 	renderCheckResults(w, results)
 	return results
+}
+
+func checkAdapter(ctx context.Context, w io.Writer, a manager.Adapter, pkg string, stdin io.Reader, flatpakUserOnly bool, warnedPolkit *bool) []checkResult {
+	if phaser, phased := a.(manager.UpdatePhaser); phased {
+		return checkPhasedAdapter(ctx, w, a, phaser, pkg, stdin, flatpakUserOnly, warnedPolkit)
+	}
+	checker, ok := a.(manager.UpdateChecker)
+	if !ok {
+		return []checkResult{{Name: a.Name(), Err: manager.ErrCheckUnsupported}}
+	}
+	updates, err := checker.CheckUpdate(ctx, pkg)
+	return []checkResult{{Name: a.Name(), Updates: updates, Err: err}}
+}
+
+func checkPhasedAdapter(ctx context.Context, w io.Writer, a manager.Adapter, phaser manager.UpdatePhaser, pkg string, stdin io.Reader, flatpakUserOnly bool, warnedPolkit *bool) []checkResult {
+	updates, err := phaser.CheckUser(ctx, pkg)
+	results := []checkResult{{Name: a.Name(), Updates: updates, Err: err}}
+
+	if flatpakUserOnly {
+		return results
+	}
+	hasSystemRefs, refErr := phaser.HasSystemRefs(ctx, pkg)
+	if refErr != nil {
+		_, _ = fmt.Fprintf(w, "  ⚠ %s: could not check system scope: %v\n", a.Name(), refErr)
+		return results
+	}
+	if !hasSystemRefs {
+		return results
+	}
+	if !isTerminal(stdin) {
+		_, _ = fmt.Fprintf(w, "  %s: system check skipped (authentication required)\n", a.Name())
+		return results
+	}
+	if !*warnedPolkit && needsPolkitAuth(ctx) {
+		*warnedPolkit = true
+		_, _ = fmt.Fprintf(w, "  warning: polkit authentication may be required for %s system checks; without an agent the prompt appears in this terminal\n", a.Name())
+	}
+	_, _ = fmt.Fprintf(w, "▪ %s system check — authentication may be required (polkit)\n", a.Name())
+	sysUpdates, sysErr := phaser.CheckSystem(ctx, pkg)
+	return append(results, checkResult{Name: a.Name() + " (system)", Updates: sysUpdates, Err: sysErr})
 }
 
 // renderCheckResults prints the per-manager check outcome and reports whether

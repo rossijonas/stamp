@@ -141,10 +141,6 @@ func (m *archHelper) Info(ctx context.Context, pkg string) (string, error) {
 	return string(out), nil
 }
 
-func (m *archHelper) Doctor(_ context.Context) (string, error) {
-	return "", fmt.Errorf("doctor not supported for %s", m.name)
-}
-
 func (m *archHelper) Update(ctx context.Context, pkg string) error {
 	if err := requireConsent(ctx); err != nil {
 		return err

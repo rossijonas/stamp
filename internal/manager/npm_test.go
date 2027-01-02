@@ -254,14 +254,6 @@ func TestNpm_Update(t *testing.T) {
 	}
 }
 
-func TestNpm_Doctor(t *testing.T) {
-	t.Parallel()
-	mgr := NewNpm()
-	mgr.exec = mockExecutorHelper("", assert.AnError)
-	_, err := mgr.Doctor(WithYes(context.Background()))
-	require.Error(t, err)
-}
-
 func TestNpm_AddRepoNotSupported(t *testing.T) {
 	t.Parallel()
 	mgr := NewNpm()
@@ -290,53 +282,4 @@ func TestNpm_SearchNotSupported(t *testing.T) {
 	_, err := mgr.Search(WithYes(context.Background()), "typescript")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "not supported")
-}
-
-func TestNpm_CheckUpdateNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewNpm()
-	_, err := mgr.CheckUpdate(WithYes(context.Background()), "")
-	require.Error(t, err)
-}
-
-func TestNpm_ProvidesNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewNpm()
-	_, err := mgr.Provides(WithYes(context.Background()), "htop")
-	require.Error(t, err)
-}
-
-func TestNpm_AutoRemoveNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewNpm()
-	_, err := mgr.AutoRemove(WithYes(context.Background()), true)
-	require.Error(t, err)
-}
-
-func TestNpm_CleanNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewNpm()
-	_, err := mgr.Clean(WithYes(context.Background()), true)
-	require.Error(t, err)
-}
-
-func TestNpm_HoldNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewNpm()
-	err := mgr.Hold(WithYes(context.Background()), "htop")
-	require.Error(t, err)
-}
-
-func TestNpm_UnholdNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewNpm()
-	err := mgr.Unhold(WithYes(context.Background()), "htop")
-	require.Error(t, err)
-}
-
-func TestNpm_ListHeldNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewNpm()
-	_, err := mgr.ListHeld(WithYes(context.Background()))
-	require.Error(t, err)
 }

@@ -134,11 +134,6 @@ func TestPacman_Operations(t *testing.T) {
 			pkgName:   "htop",
 		},
 		{
-			name:        "doctor not supported",
-			operation:   "doctor",
-			expectedErr: true,
-		},
-		{
 			name:        "add repo not supported",
 			operation:   "addrepo",
 			expectedErr: true,
@@ -212,9 +207,6 @@ func TestPacman_Operations(t *testing.T) {
 					require.NoError(t, err)
 					assert.Equal(t, tt.mockOutput, res)
 				}
-			case "doctor":
-				_, err = manager.Doctor(ctx)
-				require.Error(t, err)
 			case "update":
 				err = manager.Update(ctx, "")
 				if tt.expectedErr {

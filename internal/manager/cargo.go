@@ -184,11 +184,6 @@ func (m *Cargo) Info(ctx context.Context, pkg string) (string, error) {
 	return string(out), nil
 }
 
-// Doctor returns an error since cargo has no native diagnostic command.
-func (m *Cargo) Doctor(_ context.Context) (string, error) {
-	return "", fmt.Errorf("doctor not supported for cargo")
-}
-
 // Update runs cargo install --force for batch or a single package.
 func (m *Cargo) Update(ctx context.Context, pkg string) error {
 	if err := requireConsent(ctx); err != nil {
@@ -218,11 +213,6 @@ func (m *Cargo) Update(ctx context.Context, pkg string) error {
 	return nil
 }
 
-// CheckUpdate returns an error since cargo has no check-update command.
-func (m *Cargo) CheckUpdate(_ context.Context, _ string) ([]UpdateInfo, error) {
-	return nil, fmt.Errorf("%w", ErrCheckUnsupported)
-}
-
 // Refresh is a no-op for this manager.
 func (m *Cargo) Refresh(_ context.Context) error {
 	return nil
@@ -241,34 +231,4 @@ func (m *Cargo) RemoveRepo(_ context.Context, _ string) error {
 // ListRepos returns an empty list since cargo has no concept of repositories.
 func (m *Cargo) ListRepos(_ context.Context) ([]RepositoryInfo, error) {
 	return nil, nil
-}
-
-// Provides returns an error since cargo has no provides command.
-func (m *Cargo) Provides(_ context.Context, _ string) ([]string, error) {
-	return nil, fmt.Errorf("%w: provides not supported for cargo", ErrNotSupported)
-}
-
-// AutoRemove returns an error since cargo has no autoremove command.
-func (m *Cargo) AutoRemove(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("%w: autoremove not supported for cargo", ErrNotSupported)
-}
-
-// Clean returns an error since cargo has no cache clean command.
-func (m *Cargo) Clean(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("%w: clean not supported for cargo", ErrNotSupported)
-}
-
-// Hold returns an error since cargo has no hold command.
-func (m *Cargo) Hold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: hold not supported for cargo", ErrNotSupported)
-}
-
-// Unhold returns an error since cargo has no unhold command.
-func (m *Cargo) Unhold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: unhold not supported for cargo", ErrNotSupported)
-}
-
-// ListHeld returns an error since cargo has no hold command.
-func (m *Cargo) ListHeld(_ context.Context) ([]string, error) {
-	return nil, fmt.Errorf("%w: hold not supported for cargo", ErrNotSupported)
 }

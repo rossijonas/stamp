@@ -289,11 +289,6 @@ func (m *APT) Info(ctx context.Context, pkg string) (string, error) {
 	return string(out), nil
 }
 
-// Doctor returns an error since apt has no native diagnostic command.
-func (m *APT) Doctor(_ context.Context) (string, error) {
-	return "", fmt.Errorf("doctor not supported for apt")
-}
-
 // Update runs apt update then apt upgrade (two-phase).
 // If pkg is non-empty, updates only that package via apt install --only-upgrade.
 func (m *APT) Update(ctx context.Context, pkg string) error {

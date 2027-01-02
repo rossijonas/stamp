@@ -190,7 +190,11 @@ func runManagerDoctor(cmd *cobra.Command, adapters []manager.Adapter, managerFla
 	if adapter == nil {
 		return catErr(ErrUnavailable, "manager %q not available on this system", managerFlag)
 	}
-	result, err := adapter.Doctor(cmd.Context())
+	doctor, ok := adapter.(manager.DoctorReporter)
+	if !ok {
+		return fmt.Errorf("doctor not supported for %s", adapter.Name())
+	}
+	result, err := doctor.Doctor(cmd.Context())
 	if err != nil {
 		return err
 	}

@@ -654,14 +654,6 @@ func TestBrew_ListReposError(t *testing.T) {
 	require.Error(t, err)
 }
 
-func TestBrew_ProvidesNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewBrew()
-	_, err := mgr.Provides(WithYes(context.Background()), "htop")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
 func TestBrew_AutoRemove(t *testing.T) {
 	t.Parallel()
 	mgr := NewBrew()
@@ -700,30 +692,6 @@ func TestBrew_Clean(t *testing.T) {
 	result, err := mgr.Clean(WithYes(context.Background()), false)
 	require.NoError(t, err)
 	assert.NotEmpty(t, result)
-}
-
-func TestBrew_Hold_NotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewBrew()
-	err := mgr.Hold(WithYes(context.Background()), "nginx")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestBrew_Unhold_NotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewBrew()
-	err := mgr.Unhold(WithYes(context.Background()), "nginx")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestBrew_ListHeld_NotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewBrew()
-	_, err := mgr.ListHeld(WithYes(context.Background()))
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
 }
 
 func TestBrew_PreviewReinstall_Unsupported(t *testing.T) {
