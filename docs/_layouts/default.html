@@ -4,8 +4,10 @@
   {% include head.html %}
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   {% include nav.html %}
   {{ content }}
   {% include footer.html %}
+  <span class="sr-only" id="copy-status" role="status" aria-live="polite"></span>
 </body>
 </html>

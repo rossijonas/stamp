@@ -57,6 +57,10 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 fish_add_path "$HOME/.local/bin"
 ```
 
+### Next step
+
+Run [stamp setup](/usage/setup.html) to install completions and man pages, create your manifest, and take a baseline snapshot.
+
 ### Platform notes
 
 Stamp runs on **Linux** and **macOS**. Windows is not supported yet.

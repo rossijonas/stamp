@@ -1,79 +1,110 @@
 <p align="center">
   <picture>
-    <source srcset="docs/media/stamp-logo-white-nobkg-exp_2.svg" media="(prefers-color-scheme: dark)">
-    <source srcset="docs/media/stamp-logo-black-nobkg-exp_2.svg" media="(prefers-color-scheme: light)">
-    <img src="docs/media/stamp-logo-black-nobkg-exp_2.svg" alt="Stamp logo" width="320">
+    <source srcset="docs/media/stamp-wordmark-white.svg" media="(prefers-color-scheme: dark)">
+    <source srcset="docs/media/stamp-wordmark-black.svg" media="(prefers-color-scheme: light)">
+    <img src="docs/media/stamp-wordmark-black.svg" alt="Stamp" width="300">
   </picture>
 </p>
 
-<p align="center"><em>A lightweight yet powerful tool that wraps many package managers into one. Install, track, and restore without changing your tools. One manifest. One command to restore it all.</em></p>
+<p align="center"><strong>One manifest. Every package manager.</strong></p>
+
+<p align="center">Install, track, and restore packages without changing your tools.</p>
 
 <p align="center">
   <a href="https://github.com/rossijonas/stamp/actions/workflows/ci.yml"><img src="https://github.com/rossijonas/stamp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/rossijonas/stamp/actions/workflows/integration.yml"><img src="https://github.com/rossijonas/stamp/actions/workflows/integration.yml/badge.svg" alt="Integration Tests"></a>
-  <a href="https://sonarcloud.io/summary/new_code?id=rossijonas_stamp"><img src="https://sonarcloud.io/api/project_badges/measure?project=rossijonas_stamp&metric=alert_status" alt="Quality gate status"></a>
-  <a href="https://sonarcloud.io/summary/new_code?id=rossijonas_stamp"><img src="https://sonarcloud.io/api/project_badges/measure?project=rossijonas_stamp&metric=bugs" alt="Bugs"></a>
-  <a href="https://sonarcloud.io/summary/new_code?id=rossijonas_stamp"><img src="https://sonarcloud.io/api/project_badges/measure?project=rossijonas_stamp&metric=code_smells" alt="Code Smells"></a>
-  <a href="https://sonarcloud.io/summary/new_code?id=rossijonas_stamp"><img src="https://sonarcloud.io/api/project_badges/measure?project=rossijonas_stamp&metric=coverage" alt="Coverage"></a>
-  <a href="https://sonarcloud.io/summary/new_code?id=rossijonas_stamp"><img src="https://sonarcloud.io/api/project_badges/measure?project=rossijonas_stamp&metric=duplicated_lines_density" alt="Duplicated Lines (%)"></a>
-  <a href="https://github.com/rossijonas/stamp/releases/latest"><img src="https://img.shields.io/github/v/release/rossijonas/stamp" alt="Release"></a>
-  <a href="https://codecov.io/gh/rossijonas/stamp"><img src="https://codecov.io/gh/rossijonas/stamp/branch/main/graph/badge.svg" alt="codecov"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License"></a>
+  <a href="https://github.com/rossijonas/stamp/releases/latest"><img src="https://img.shields.io/github/v/release/rossijonas/stamp?style=flat-square&amp;color=525252" alt="Release"></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=rossijonas_stamp"><img src="https://sonarcloud.io/api/project_badges/measure?project=rossijonas_stamp&amp;metric=alert_status" alt="Quality gate status"></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=rossijonas_stamp"><img src="https://sonarcloud.io/api/project_badges/measure?project=rossijonas_stamp&amp;metric=coverage" alt="Coverage"></a>
   <a href="https://pkg.go.dev/github.com/rossijonas/stamp"><img src="https://pkg.go.dev/badge/github.com/rossijonas/stamp.svg" alt="Go Reference"></a>
-  <a href="CODE_OF_CONDUCT.md"><img src="https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg" alt="Code of Conduct"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-525252.svg?style=flat-square" alt="License"></a>
 </p>
 
 ---
 
-## ▪ Intro
+## Intro
 
-A lightweight yet powerful tool that wraps many package managers into one. Install, track, and restore without changing your tools. One manifest. One command to restore it all.
+Stamp wraps 15 package managers into one CLI. Install, track, and restore packages without changing the tools you already use.
 
-Full documentation at **[https://gostamp.dev](https://gostamp.dev)**.
+Full documentation lives at [gostamp.dev](https://gostamp.dev).
 
-### Features
+## Quick start
 
-**`[>]` Multi-Manager Wrapper** — Install, search, and remove packages across **15 supported package managers** (DNF, APT, Brew, Flatpak, Snap, Zypper, Pacman, Paru, Yay, MacPorts, Cargo, Npm, Pipx, Uv, and Go) through a single CLI. [See per-manager feature support →](docs/project/features.md)
+### Install
 
-**`[+]` Cross-Platform** — Works on **Linux** &amp; **macOS** today. **Windows** support is planned.
+```bash
+curl -fsSL https://gostamp.dev/install | bash
+```
 
-**`[*]` Automatic Intent Tracking** — Every install is recorded in a portable `manifest.toml`. Only your intentional choices, not dependency noise.
+If `~/.local/bin` is not on your `PATH`, follow the [PATH setup](https://gostamp.dev/getting-started/installation.html#path-setup) steps before running setup.
 
-**`[<]` One-Command Restore** — Drop your `manifest.toml` into `~/.config/stamp/` and run `stamp restore` to rebuild your entire environment on a new machine in minutes.
+### Run setup
 
-**`[/]` Safety Net Reconciliation** — Forgot to use stamp? `stamp reconcile` detects packages installed outside the tool and tracks them automatically.
+```bash
+stamp setup
+```
 
-**`[#]` Unified Repository Management** — Add, remove, and list third-party repositories &mdash; PPAs, taps, remotes &mdash; across all managers with the same interface.
+Installs shell completions and man pages, creates your manifest and baseline snapshot, and runs `stamp doctor`.
 
-**`[@]` Familiar Features** — Homebrew casks, `stamp provides`, `stamp autoremove`, cache cleanup, version pinning &mdash; the native features you already know, unified. [See the full list &rarr;](docs/project/features.md)
+### Track packages
 
-**`[%]` Speaks Your Language** — Every stamp command has aliases matching your package manager's native syntax &mdash; `stamp show` (APT/DNF), `stamp outdated` (Brew/npm), `stamp tap` (Brew). [See the matrix &rarr;](docs/usage/aliases.md)
+```bash
+stamp install htop
+```
 
-**`[?]` Self-Contained Docs** — Built-in man pages (`stamp man install`), shell completions, and auto-generated CLI reference docs.
+Use `stamp reconcile` to track packages installed outside Stamp.
 
-**`[!]` Context Preservation** — Add `--note` to any install so you remember *why* you needed a package six months later.
+### Restore anywhere
 
-**`[$]` UNIX Compliant** — XDG Base Directory, NO_COLOR support, strict stdout/stderr separation, and TTY-aware sudo.
+```bash
+cp manifest.toml ~/.config/stamp/
+stamp restore -y
+```
 
-Explore the full feature set and per-manager support at the **[Feature Reference](docs/project/features.md)**.
+See [Installation](https://gostamp.dev/getting-started/installation.html), [Setup](https://gostamp.dev/usage/setup.html), [Usage](https://gostamp.dev/usage/), and the [CLI Reference](https://gostamp.dev/usage/stamp.html).
 
-See **[Installation](https://gostamp.dev/getting-started/installation.html)**, **[Usage](https://gostamp.dev/usage/)**, **[CLI Reference](https://gostamp.dev/usage/stamp.html)**, and more at  **[https://gostamp.dev](https://gostamp.dev)**.
+## Supported managers
 
-## ▪ Compatibility
+Stamp registers a manager only when its executable is on `$PATH`.
 
-See the full [OS × Manager compatibility matrix](docs/history/os-manager-matrix.md). Integration test coverage is documented [here](docs/INTEGRATION_TEST_COVERAGE.md).
+`apt`, `dnf`, `brew`, `flatpak`, `snap`, `zypper`, `pacman`, `paru`, `yay`, `macports`, `cargo`, `npm`, `pipx`, `uv`, `go`.
 
-## ▪ Architecture & Vision
+See [Supported Managers](https://gostamp.dev/getting-started/supported-managers.html) and the [OS × Manager Matrix](docs/history/os-manager-matrix.md).
 
-Read the [Project Vision](docs/project/about.md) to understand the "why" behind the project, or check out the [Technical Specs](docs/project/spec.md) and [Architecture Decisions](docs/decisions/).
+## Core capabilities
 
-## ▪ Support & Contributing
+- **Intent tracking** with `manifest.toml`: every intentional install is recorded without dependency noise.
+- **Drift detection** with `stamp reconcile`: discover packages installed outside Stamp and add them to the manifest.
+- **One-command restore** with `stamp restore`: rebuild repositories and packages on a new machine.
+- **One interface** across 15 package managers.
+- **Repository management**: add, list, trust, and remove PPAs, taps, and remotes with `stamp repo` and `stamp tap`.
+- **Native features**: Homebrew casks, `stamp provides`, `stamp autoremove`, cache cleanup, and version pinning with `stamp hold`.
+- **Aliases**: `stamp show`, `stamp outdated`, and `stamp tap` match native manager syntax.
+- **Notes and docs**: `--note` records why; `stamp man` and `stamp completion` ship self-contained docs.
+- **UNIX behavior**: XDG paths, `NO_COLOR`, strict stdout/stderr, and TTY-aware sudo.
 
-- **Bug reports & feature requests** — [open an issue](https://github.com/rossijonas/stamp/issues/new/choose) using the provided forms.
-- **Security issues** — report privately per [SECURITY.md](SECURITY.md); do not open a public issue.
-- **Questions & help** — see [SUPPORT.md](SUPPORT.md) and the [documentation](https://gostamp.dev).
-- **Contributing** — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Explore the [Feature Reference](docs/project/features.md) and [Aliases Matrix](docs/usage/aliases.md).
 
-## ▪ License
+## Compatibility
 
-This project is licensed under the Apache License, Version 2.0 (Apache-2.0) - see the [LICENSE](LICENSE) file for details.
+Stamp runs on Linux and macOS. Windows support is planned.
+
+See the [OS × Manager Matrix](docs/history/os-manager-matrix.md) and [Integration Test Coverage](docs/INTEGRATION_TEST_COVERAGE.md).
+
+Quality dashboards: [SonarCloud](https://sonarcloud.io/summary/new_code?id=rossijonas_stamp) and [Codecov](https://codecov.io/gh/rossijonas/stamp).
+
+## Architecture & Vision
+
+Read the [Project Vision](docs/project/about.md), [Technical Specs](docs/project/spec.md), and [Architecture Decisions](docs/decisions/).
+
+## Support & Contributing
+
+- **Bug reports and feature requests**: [open an issue](https://github.com/rossijonas/stamp/issues/new/choose) using the provided forms.
+- **Security issues**: report privately per [SECURITY.md](SECURITY.md); do not open a public issue.
+- **Questions and help**: see [SUPPORT.md](SUPPORT.md) and the [documentation](https://gostamp.dev).
+- **Contributing**: see [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Code of Conduct**: see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
+## License
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).

@@ -3,214 +3,304 @@ layout: default
 title: Stamp
 ---
 
-<section class="hero">
-  <div class="logo-main">
-    <img class="logo-dark" src="{{ '/media/stamp-logo-white-nobkg-exp_2.svg' | relative_url }}" alt="Stamp" width="280">
-    <img class="logo-light" src="{{ '/media/stamp-logo-black-nobkg-exp_2.svg' | relative_url }}" alt="Stamp" width="280">
-  </div>
-  <div class="tagline">
-    <p class="tagline-main">A lightweight yet powerful tool that wraps many package managers into one.</p>
-    <p class="tagline-sub">Install, track, and restore without changing your tools.</p>
-    <p class="tagline-sub">One manifest. One command to restore it all.</p>
-  </div>
+<main id="main-content" tabindex="-1">
+  <section class="hero">
+    <div class="container">
+      <h1 class="hero-title">One manifest.<br class="hero-break"> Every package manager.</h1>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="hero-lead">Install, track, and restore packages without changing your tools.</p>
 
-  <div class="install-block">
-    <div class="install-tabs">
-      <button class="active" data-tab="curl">curl</button>
-      <button data-tab="go">go install</button>
-      <button data-tab="release">release</button>
-      <button data-tab="source">source</button>
-    </div>
-    <div class="pane" id="tab-curl">
-      <span class="prompt">$</span> curl -fsSL https://gostamp.dev/install | bash
-    </div>
-    <div class="pane" id="tab-go" style="display:none">
-      <span class="prompt">$</span> go install github.com/rossijonas/stamp/cmd/stamp@latest
-    </div>
-    <div class="pane" id="tab-release" style="display:none">
-      <span class="prompt">$</span> curl -fsSL https://github.com/rossijonas/stamp/releases/latest/download/stamp_linux_amd64.tar.gz | tar xz<br>
-      <span class="prompt">$</span> mv stamp ~/.local/bin/
-    </div>
-    <div class="pane" id="tab-source" style="display:none">
-      <span class="prompt">$</span> git clone https://github.com/rossijonas/stamp.git<br>
-      <span class="prompt">$</span> cd stamp && go build -o bin/stamp ./cmd/stamp<br>
-      <span class="prompt">$</span> cp bin/stamp ~/.local/bin/
-    </div>
-  </div>
+        <div class="install-block" data-tabs>
+          <div class="tabs-list install-tabs" role="tablist" aria-label="Install methods">
+            <button type="button" role="tab" id="install-tab-curl" aria-controls="install-panel-curl" aria-selected="true" data-tab="curl">curl</button>
+            <button type="button" role="tab" id="install-tab-go" aria-controls="install-panel-go" aria-selected="false" data-tab="go" tabindex="-1">go install</button>
+            <button type="button" role="tab" id="install-tab-release" aria-controls="install-panel-release" aria-selected="false" data-tab="release" tabindex="-1">release</button>
+            <button type="button" role="tab" id="install-tab-source" aria-controls="install-panel-source" aria-selected="false" data-tab="source" tabindex="-1">source</button>
+          </div>
 
-  <p style="text-align: center; margin-top: 1.5rem;">
-    <a href="{{ '/getting-started/installation.html' | relative_url }}" class="usage-link">Explore installation methods →</a>
-  </p>
-</section>
+          <div class="install-panel" role="tabpanel" id="install-panel-curl" aria-labelledby="install-tab-curl">
+            <div class="command-stack">
+              <div class="command-line"><code><span class="prompt">$</span> curl -fsSL https://gostamp.dev/install | bash</code></div>
+            </div>
+            <button class="copy-button" type="button" data-copy="curl -fsSL https://gostamp.dev/install | bash">Copy</button>
+          </div>
 
-<section class="features" id="features">
-  <h2>Features</h2>
-  <div class="feature-list">
-    <div class="feature-item">
-      <span class="feature-icon">[&gt;]</span>
-      <div>
-        <h3>Multi-Manager Wrapper</h3>
-        <p>Install, search, and remove packages across <strong>15 supported package managers</strong> (DNF, APT, Brew, Flatpak, Snap, Zypper, Pacman, Paru, Yay, MacPorts, Cargo, Npm, Pipx, Uv, and Go) through a single CLI. <a href="{{ '/project/features.html' | relative_url }}">See per-manager feature support →</a></p>
-      </div>
-    </div>
-    <div class="feature-item">
-      <span class="feature-icon">[+]</span>
-      <div>
-        <h3>Cross-Platform</h3>
-        <p>Works on <strong>Linux</strong> &amp; <strong>macOS</strong> today. <strong>Windows</strong> support is planned.</p>
-      </div>
-    </div>
-    <div class="feature-item">
-      <span class="feature-icon">[*]</span>
-      <div>
-        <h3>Automatic Intent Tracking</h3>
-        <p>Every install is recorded in a portable <code>manifest.toml</code>. Only your intentional choices, not dependency noise.</p>
-      </div>
-    </div>
-    <div class="feature-item">
-      <span class="feature-icon">[&lt;]</span>
-      <div>
-        <h3>One-Command Restore</h3>
-        <p>Drop your <code>manifest.toml</code> into <code>~/.config/stamp/</code> and run <code>stamp restore</code> to rebuild your entire environment on a new machine in minutes.</p>
-      </div>
-    </div>
-    <div class="feature-item">
-      <span class="feature-icon">[/]</span>
-      <div>
-        <h3>Safety Net Reconciliation</h3>
-        <p>Forgot to use stamp? <code>stamp reconcile</code> detects packages installed outside the tool and tracks them automatically.</p>
-      </div>
-    </div>
-    <div class="feature-item">
-      <span class="feature-icon">[#]</span>
-      <div>
-        <h3>Unified Repository Management</h3>
-        <p>Add, remove, and list third-party repositories &mdash; PPAs, taps, remotes &mdash; across all managers with the same interface.</p>
-      </div>
-    </div>
-    <div class="feature-item">
-      <span class="feature-icon">[@]</span>
-      <div>
-        <h3>Familiar Features</h3>
-        <p>Homebrew casks, <code>stamp provides</code>, <code>stamp autoremove</code>, cache cleanup, version pinning &mdash; the native features you already know, unified. <a href="{{ '/project/features.html' | relative_url }}">See the full list &rarr;</a></p>
-      </div>
-    </div>
-    <div class="feature-item">
-      <span class="feature-icon">[%]</span>
-      <div>
-        <h3>Speaks Your Language</h3>
-        <p>Every stamp command has aliases matching your package manager's native syntax &mdash; <code>stamp show</code> (APT/DNF), <code>stamp outdated</code> (Brew/npm), <code>stamp tap</code> (Brew). <a href="{{ '/usage/aliases.html' | relative_url }}">See the matrix &rarr;</a></p>
-      </div>
-    </div>
-    <div class="feature-item">
-      <span class="feature-icon">[?]</span>
-      <div>
-        <h3>Self-Contained Docs</h3>
-        <p>Built-in man pages (<code>stamp man install</code>), shell completions, and auto-generated CLI reference docs.</p>
-      </div>
-    </div>
-    <div class="feature-item">
-      <span class="feature-icon">[!]</span>
-      <div>
-        <h3>Context Preservation</h3>
-        <p>Add <code>--note</code> to any install so you remember <em>why</em> you needed a package six months later.</p>
-      </div>
-    </div>
-    <div class="feature-item">
-      <span class="feature-icon">[$]</span>
-      <div>
-        <h3>UNIX Compliant</h3>
-        <p>XDG Base Directory, NO_COLOR support, strict stdout/stderr separation, and TTY-aware sudo.</p>
-      </div>
-    </div>
-  </div>
+          <div class="install-panel" role="tabpanel" id="install-panel-go" aria-labelledby="install-tab-go">
+            <div class="command-stack">
+              <div class="command-line"><code><span class="prompt">$</span> go install github.com/rossijonas/stamp/cmd/stamp@latest</code></div>
+            </div>
+            <button class="copy-button" type="button" data-copy="go install github.com/rossijonas/stamp/cmd/stamp@latest">Copy</button>
+          </div>
 
-  <p style="text-align: center; margin-top: 1.5rem;">
-    <a href="{{ '/project/features.html' | relative_url }}" class="usage-link">Explore the Feature Reference →</a>
-  </p>
-</section>
+          <div class="install-panel" role="tabpanel" id="install-panel-release" aria-labelledby="install-tab-release">
+            <div class="command-stack">
+              <div class="command-line"><code><span class="prompt">$</span> curl -fsSL https://github.com/rossijonas/stamp/releases/latest/download/stamp_linux_amd64.tar.gz | tar xz</code></div>
+              <div class="command-line"><code><span class="prompt">$</span> mv stamp ~/.local/bin/</code></div>
+            </div>
+            <button class="copy-button" type="button" data-copy="curl -fsSL https://github.com/rossijonas/stamp/releases/latest/download/stamp_linux_amd64.tar.gz | tar xz&#10;mv stamp ~/.local/bin/">Copy</button>
+          </div>
 
-<section class="usage" id="usage">
-  <h2>Usage</h2>
+          <div class="install-panel" role="tabpanel" id="install-panel-source" aria-labelledby="install-tab-source">
+            <div class="command-stack">
+              <div class="command-line"><code><span class="prompt">$</span> git clone https://github.com/rossijonas/stamp.git</code></div>
+              <div class="command-line"><code><span class="prompt">$</span> cd stamp &amp;&amp; go build -o bin/stamp ./cmd/stamp</code></div>
+              <div class="command-line"><code><span class="prompt">$</span> cp bin/stamp ~/.local/bin/</code></div>
+            </div>
+            <button class="copy-button" type="button" data-copy="git clone https://github.com/rossijonas/stamp.git&#10;cd stamp &amp;&amp; go build -o bin/stamp ./cmd/stamp&#10;cp bin/stamp ~/.local/bin/">Copy</button>
+          </div>
+        </div>
 
-  <div class="usage-example">
-    <h3>Install and track</h3>
-    <pre><span class="prompt">$</span> stamp install htop
-<span class="prompt">$</span> stamp install spotify --manager flatpak
-<span class="prompt">$</span> stamp add lazygit -m brew --note "better git TUI"</pre>
-  </div>
+        <p class="hero-actions">
+          <a class="text-link" href="{{ '/getting-started/installation.html' | relative_url }}">Installation guide</a>
+          <a class="text-link" href="{{ '/usage/' | relative_url }}">Usage guides</a>
+        </p>
+      </div>
 
-  <div class="usage-example">
-    <h3>Detect drift and reconcile</h3>
-    <pre><span class="prompt">$</span> sudo dnf install ripgrep
-<span class="prompt">$</span> stamp reconcile --dry-run   # preview drift
-<span class="prompt">$</span> stamp reconcile              # auto-track changes</pre>
-  </div>
+      <div class="surface hero-surface" aria-label="Example manifest.toml">
+        <div class="surface-head">
+          <span class="surface-title">manifest.toml</span>
+          <span class="surface-path">~/.config/stamp/manifest.toml</span>
+        </div>
+        <pre class="code-block"><code>version = 1
+system = "linux"
 
-    <div class="usage-example">
-    <h3>Restore on a new machine</h3>
-    <pre><span class="prompt">$</span> cp manifest.toml ~/.config/stamp/   # copy your manifest to the stamp config dir
-<span class="prompt">$</span> stamp restore -y              # rebuild everything</pre>
-  </div>
+[[packages]]
+name = "lazygit"
+manager = "brew"
+notes = "better git TUI"</code></pre>
+        <div class="surface-foot">
+          <span><span class="prompt">$</span> stamp restore -y</span>
+          <span>schema v1</span>
+        </div>
+      </div>
+      </div>
+    </div>
+  </section>
 
-  <div class="usage-example">
-    <h3>Keep everything fresh</h3>
-    <pre><span class="prompt">$</span> stamp update                   # update all packages in all managers at once
-<span class="prompt">$</span> stamp self-update              # update stamp itself</pre>
-  </div>
+  <section class="section" id="features">
+    <div class="container section-layout">
+      <div class="section-copy">
+        <h2 class="section-title">Intent, drift, restore</h2>
+        <p class="section-lead">Record installs, detect external changes, and rebuild later.</p>
+      </div>
 
-  <div class="usage-example">
-    <h3>Diagnose your system</h3>
-    <pre><span class="prompt">$</span> stamp doctor
+      <div class="tabs" data-tabs>
+        <div class="tabs-list" role="tablist" aria-label="Stamp workflows">
+          <button type="button" role="tab" id="workflow-tab-install" aria-controls="workflow-panel-install" aria-selected="true" data-tab="install">Install</button>
+          <button type="button" role="tab" id="workflow-tab-reconcile" aria-controls="workflow-panel-reconcile" aria-selected="false" data-tab="reconcile" tabindex="-1">Reconcile</button>
+          <button type="button" role="tab" id="workflow-tab-restore" aria-controls="workflow-panel-restore" aria-selected="false" data-tab="restore" tabindex="-1">Restore</button>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="workflow-panel-install" aria-labelledby="workflow-tab-install">
+          <h3>Record intent</h3>
+          <pre class="code-block"><code><span class="prompt">$</span> stamp install htop
+<span class="prompt">$</span> stamp add lazygit -m brew --note "better git TUI"</code></pre>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="workflow-panel-reconcile" aria-labelledby="workflow-tab-reconcile">
+          <h3>Detect drift</h3>
+          <pre class="code-block"><code><span class="prompt">$</span> stamp reconcile --dry-run
+
+Discovered 1 new package(s):
+  - ripgrep (dnf)</code></pre>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="workflow-panel-restore" aria-labelledby="workflow-tab-restore">
+          <h3>Restore on a new machine</h3>
+          <pre class="code-block"><code><span class="prompt">$</span> cp manifest.toml ~/.config/stamp/
+<span class="prompt">$</span> stamp restore -y
+
+Phase 1: Restoring Repositories...
+  restored repository flathub via flatpak
+Restore completed successfully</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container section-layout">
+      <div class="section-copy">
+        <h2 class="section-title">Fifteen managers, one interface</h2>
+        <p class="section-lead">Registers a manager when its binary is on <code>$PATH</code>.</p>
+        <a class="section-link text-link" href="{{ '/getting-started/supported-managers.html' | relative_url }}">Supported managers</a>
+      </div>
+
+      <div class="manager-grid" aria-label="Supported package managers">
+        <div class="manager-item"><span class="manager-name">apt</span><span class="manager-os">Linux</span></div>
+        <div class="manager-item"><span class="manager-name">dnf</span><span class="manager-os">Linux</span></div>
+        <div class="manager-item"><span class="manager-name">brew</span><span class="manager-os">macOS/Linux</span></div>
+        <div class="manager-item"><span class="manager-name">flatpak</span><span class="manager-os">Linux</span></div>
+        <div class="manager-item"><span class="manager-name">snap</span><span class="manager-os">Linux</span></div>
+        <div class="manager-item"><span class="manager-name">zypper</span><span class="manager-os">Linux</span></div>
+        <div class="manager-item"><span class="manager-name">pacman</span><span class="manager-os">Linux</span></div>
+        <div class="manager-item"><span class="manager-name">paru</span><span class="manager-os">Linux</span></div>
+        <div class="manager-item"><span class="manager-name">yay</span><span class="manager-os">Linux</span></div>
+        <div class="manager-item"><span class="manager-name">macports</span><span class="manager-os">macOS</span></div>
+        <div class="manager-item"><span class="manager-name">cargo</span><span class="manager-os">macOS/Linux</span></div>
+        <div class="manager-item"><span class="manager-name">npm</span><span class="manager-os">macOS/Linux</span></div>
+        <div class="manager-item"><span class="manager-name">pipx</span><span class="manager-os">macOS/Linux</span></div>
+        <div class="manager-item"><span class="manager-name">uv</span><span class="manager-os">macOS/Linux</span></div>
+        <div class="manager-item"><span class="manager-name">go</span><span class="manager-os">macOS/Linux</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container section-layout">
+      <div class="section-copy">
+        <h2 class="section-title">More in the box</h2>
+        <p class="section-lead">Repositories, native tools, aliases, and terminal checks.</p>
+        <a class="section-link text-link" href="{{ '/project/features.html' | relative_url }}">Explore all features</a>
+      </div>
+
+      <div class="feature-index">
+        <div class="feature-row">
+          <h3>Repositories</h3>
+          <p>PPAs, taps, and remotes. <code>stamp repo</code> <code>stamp tap</code></p>
+        </div>
+        <div class="feature-row">
+          <h3>Native features</h3>
+          <p>Casks, cache cleanup, orphans, and version pins. <code>stamp provides</code> <code>stamp autoremove</code> <code>stamp clean</code> <code>stamp hold</code></p>
+        </div>
+        <div class="feature-row">
+          <h3>Aliases</h3>
+          <p>Native syntax across managers. <code>stamp show</code> <code>stamp outdated</code> <code>stamp tap</code></p>
+        </div>
+        <div class="feature-row">
+          <h3>Notes and docs</h3>
+          <p>Notes, man pages, and completions. <code>--note</code> <code>stamp man</code> <code>stamp completion</code></p>
+        </div>
+        <div class="feature-row">
+          <h3>System checks</h3>
+          <p>Managers, manifest, and UNIX compliance. <code>stamp doctor</code> <code>NO_COLOR</code> <code>XDG</code></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="usage">
+    <div class="container section-layout">
+      <div class="section-copy">
+        <h2 class="section-title">Start in four steps</h2>
+        <p class="section-lead">Install, run setup, track packages, restore anywhere.</p>
+        <a class="section-link text-link" href="{{ '/usage/setup.html' | relative_url }}">Setup guide</a>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step-body">
+            <h3>Install Stamp</h3>
+            <p>Installs to <code>~/.local/bin</code>.</p>
+            <div class="inline-command">
+              <code><span class="prompt">$</span> curl -fsSL https://gostamp.dev/install | bash</code>
+              <button class="copy-button" type="button" data-copy="curl -fsSL https://gostamp.dev/install | bash">Copy</button>
+            </div>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-body">
+            <h3>Run setup</h3>
+            <p>Installs completions, man pages, manifest baseline, and runs doctor.</p>
+            <div class="inline-command">
+              <code><span class="prompt">$</span> stamp setup</code>
+              <button class="copy-button" type="button" data-copy="stamp setup">Copy</button>
+            </div>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-body">
+            <h3>Track packages</h3>
+            <p>Install with Stamp, or reconcile external packages.</p>
+            <div class="inline-command">
+              <code><span class="prompt">$</span> stamp install htop</code>
+              <button class="copy-button" type="button" data-copy="stamp install htop">Copy</button>
+            </div>
+          </div>
+        </li>
+        <li class="step">
+          <div class="step-body">
+            <h3>Restore anywhere</h3>
+            <p>Copy your manifest and restore.</p>
+            <div class="inline-command">
+              <code><span class="prompt">$</span> cp manifest.toml ~/.config/stamp/ &amp;&amp; stamp restore -y</code>
+              <button class="copy-button" type="button" data-copy="cp manifest.toml ~/.config/stamp/ &amp;&amp; stamp restore -y">Copy</button>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container section-layout">
+      <div class="section-copy">
+        <h2 class="section-title">Built for your terminal</h2>
+        <p class="section-lead">Check managers, manifest, config, and UNIX compliance.</p>
+        <a class="section-link text-link" href="{{ '/usage/doctor.html' | relative_url }}">System diagnosis</a>
+      </div>
+
+      <div>
+        <div class="surface">
+          <div class="surface-head">
+            <span class="surface-title">stamp doctor</span>
+            <span class="surface-path">excerpt</span>
+          </div>
+          <pre class="code-block"><code><span class="prompt">$</span> stamp doctor
 
 ▪ System Diagnosis (Stamp Doctor)
 
 Package Managers:
-  Name       Status     Path                   Details
-  apt        ✓ Active   /usr/bin/apt           Default system manager (Debian/Ubuntu)
-  dnf        ✓ Active   /usr/bin/dnf           Default system manager (Fedora/RHEL, alias yum)
-  pacman     ✗ Not Found -                     Executable not found in $PATH
-  paru       ✗ Not Found -                     Executable not found in $PATH
-  yay        ✗ Not Found -                     Executable not found in $PATH
-  zypper     ✗ Not Found -                     Executable not found in $PATH
-  snap       ✓ Active   /usr/bin/snap          Universal Linux package manager
-  flatpak    ✓ Active   /usr/bin/flatpak       Sandboxed application distribution
-  brew       ✓ Active   /home/user/.linuxbrew/bin/brew User-space manager
-  macports   ✗ Not Found -                     Executable not found in $PATH
-  go         ✓ Active   /usr/local/go/bin/go   Language toolchain — go install
-  npm        ✓ Active   /usr/bin/npm           Node.js package manager
-  cargo      ✗ Not Found -                     Executable not found in $PATH
-  pipx       ✓ Active   /usr/bin/pipx          Python tool installer
-  uv         ✗ Not Found -                     Executable not found in $PATH
+  apt        ✓ Active   /usr/bin/apt
+  dnf        ✓ Active   /usr/bin/dnf
 
 Manifest Integrity:
-  Path:   /home/user/.config/stamp/manifest.toml
   Status: ✓ Healthy (42 package(s))
 
-Configuration:
-  Path:   /home/user/.config/stamp/config.toml
-  Status: ✓ Valid
-
 UNIX Compliance:
-  NO_COLOR: ✗ Not set
-  Version:  stamp v0.35.0
-  Man Page: ✓ Up to date (v0.35.0)
-  Completions: ✓ Installed (bash, zsh)</pre>
-    <p><em>Output captured at v0.35.0; manager availability and paths vary by platform.</em></p>
-  </div>
+  Version:  stamp v0.35.0</code></pre>
+          <p class="surface-caption">Captured at v0.35.0.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <p style="text-align: center; margin-top: 2.5rem;">
-    <a href="{{ '/usage/' | relative_url }}" class="usage-link">Explore all usage guides →</a>
-  </p>
-</section>
+  <section class="facts" aria-label="Project facts">
+    <div class="container facts-grid">
+      <div class="fact">
+        <div class="fact-value">15</div>
+        <div class="fact-label">package managers</div>
+      </div>
+      <div class="fact">
+        <div class="fact-value mono">manifest.toml</div>
+        <div class="fact-label">portable intent</div>
+      </div>
+      <div class="fact">
+        <div class="fact-value">Linux and macOS</div>
+        <div class="fact-label">single Go binary</div>
+      </div>
+      <div class="fact">
+        <div class="fact-value">Apache 2.0</div>
+        <div class="fact-label">open source</div>
+      </div>
+    </div>
+  </section>
 
-<script>
-document.querySelectorAll('.install-tabs button').forEach(function(btn) {
-  btn.addEventListener('click', function() {
-    document.querySelectorAll('.install-tabs button').forEach(function(b) { b.classList.remove('active'); });
-    this.classList.add('active');
-    document.querySelectorAll('.install-block .pane').forEach(function(c) { c.style.display = 'none'; });
-    document.getElementById('tab-' + this.dataset.tab).style.display = 'block';
-  });
-});
-</script>
+  <section class="closing">
+    <div class="container closing-inner">
+      <div>
+        <h2>Bring it back.</h2>
+        <p>Install, track, then restore anywhere.</p>
+      </div>
+      <div class="closing-install">
+        <div class="install-panel">
+          <div class="command-stack">
+            <div class="command-line"><code><span class="prompt">$</span> curl -fsSL https://gostamp.dev/install | bash</code></div>
+          </div>
+          <button class="copy-button" type="button" data-copy="curl -fsSL https://gostamp.dev/install | bash">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
