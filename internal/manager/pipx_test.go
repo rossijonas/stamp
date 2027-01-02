@@ -234,67 +234,10 @@ func TestPipx_Update(t *testing.T) {
 	}
 }
 
-func TestPipx_Doctor(t *testing.T) {
-	t.Parallel()
-	mgr := NewPipx()
-	mgr.exec = mockExecutorHelper("", assert.AnError)
-	_, err := mgr.Doctor(WithYes(context.Background()))
-	require.Error(t, err)
-}
-
-func TestPipx_CheckUpdateUnsupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewPipx()
-	_, err := mgr.CheckUpdate(WithYes(context.Background()), "")
-	require.Error(t, err)
-}
-
 func TestPipx_ListReposUnsupported(t *testing.T) {
 	t.Parallel()
 	mgr := NewPipx()
 	res, err := mgr.ListRepos(WithYes(context.Background()))
 	require.NoError(t, err)
 	assert.Nil(t, res)
-}
-
-func TestPipx_ProvidesNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewPipx()
-	_, err := mgr.Provides(WithYes(context.Background()), "htop")
-	require.Error(t, err)
-}
-
-func TestPipx_AutoRemoveNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewPipx()
-	_, err := mgr.AutoRemove(WithYes(context.Background()), true)
-	require.Error(t, err)
-}
-
-func TestPipx_CleanNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewPipx()
-	_, err := mgr.Clean(WithYes(context.Background()), true)
-	require.Error(t, err)
-}
-
-func TestPipx_HoldNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewPipx()
-	err := mgr.Hold(WithYes(context.Background()), "htop")
-	require.Error(t, err)
-}
-
-func TestPipx_UnholdNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewPipx()
-	err := mgr.Unhold(WithYes(context.Background()), "htop")
-	require.Error(t, err)
-}
-
-func TestPipx_ListHeldNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewPipx()
-	_, err := mgr.ListHeld(WithYes(context.Background()))
-	require.Error(t, err)
 }

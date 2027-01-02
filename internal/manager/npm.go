@@ -203,11 +203,6 @@ func (m *Npm) Info(ctx context.Context, pkg string) (string, error) {
 	return string(out), nil
 }
 
-// Doctor returns an error since npm has no native diagnostic command.
-func (m *Npm) Doctor(_ context.Context) (string, error) {
-	return "", fmt.Errorf("doctor not supported for npm")
-}
-
 // Update runs npm update -g for batch or a single package.
 func (m *Npm) Update(ctx context.Context, pkg string) error {
 	if err := requireConsent(ctx); err != nil {
@@ -230,11 +225,6 @@ func (m *Npm) Update(ctx context.Context, pkg string) error {
 	return nil
 }
 
-// CheckUpdate returns an error since npm has no check-update command.
-func (m *Npm) CheckUpdate(_ context.Context, _ string) ([]UpdateInfo, error) {
-	return nil, fmt.Errorf("%w", ErrCheckUnsupported)
-}
-
 // Refresh is a no-op for npm.
 func (m *Npm) Refresh(_ context.Context) error {
 	return nil
@@ -253,34 +243,4 @@ func (m *Npm) RemoveRepo(_ context.Context, _ string) error {
 // ListRepos returns an empty list since npm has no concept of repositories.
 func (m *Npm) ListRepos(_ context.Context) ([]RepositoryInfo, error) {
 	return nil, nil
-}
-
-// Provides returns an error since npm has no provides command.
-func (m *Npm) Provides(_ context.Context, _ string) ([]string, error) {
-	return nil, fmt.Errorf("%w: provides not supported for npm", ErrNotSupported)
-}
-
-// AutoRemove returns an error since npm has no autoremove command.
-func (m *Npm) AutoRemove(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("%w: autoremove not supported for npm", ErrNotSupported)
-}
-
-// Clean returns an error since npm has no cache clean command.
-func (m *Npm) Clean(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("%w: clean not supported for npm", ErrNotSupported)
-}
-
-// Hold returns an error since npm has no hold command.
-func (m *Npm) Hold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: hold not supported for npm", ErrNotSupported)
-}
-
-// Unhold returns an error since npm has no unhold command.
-func (m *Npm) Unhold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: unhold not supported for npm", ErrNotSupported)
-}
-
-// ListHeld returns an error since npm has no hold command.
-func (m *Npm) ListHeld(_ context.Context) ([]string, error) {
-	return nil, fmt.Errorf("%w: hold not supported for npm", ErrNotSupported)
 }

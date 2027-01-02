@@ -501,11 +501,6 @@ func (m *DNF) Info(ctx context.Context, pkg string) (string, error) {
 	return string(out), nil
 }
 
-// Doctor returns an error since dnf has no native diagnostic command.
-func (m *DNF) Doctor(_ context.Context) (string, error) {
-	return "", fmt.Errorf("doctor not supported for dnf")
-}
-
 // Update runs the native system upgrade command.
 func (m *DNF) Update(ctx context.Context, pkg string) error {
 	if err := requireConsent(ctx); err != nil {

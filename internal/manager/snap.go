@@ -211,11 +211,6 @@ func (m *Snap) Info(ctx context.Context, pkg string) (string, error) {
 	return string(out), nil
 }
 
-// Doctor returns an error since snap has no native diagnostic command.
-func (m *Snap) Doctor(_ context.Context) (string, error) {
-	return "", fmt.Errorf("doctor not supported for snap")
-}
-
 // Update refreshes all installed snaps.
 func (m *Snap) Update(ctx context.Context, pkg string) error {
 	if err := requireConsent(ctx); err != nil {
@@ -286,16 +281,6 @@ func parseSnapRefreshList(output []byte) []UpdateInfo {
 		result = append(result, UpdateInfo{Package: name})
 	}
 	return result
-}
-
-// Provides returns an error since snap has no provides command.
-func (m *Snap) Provides(_ context.Context, _ string) ([]string, error) {
-	return nil, fmt.Errorf("%w: provides not supported for snap", ErrNotSupported)
-}
-
-// AutoRemove returns an error since snap has no autoremove command.
-func (m *Snap) AutoRemove(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("%w: autoremove not supported for snap", ErrNotSupported)
 }
 
 // parseSnapRevisions extracts active (name→rev) mapping from snap list output.
@@ -380,21 +365,6 @@ func (m *Snap) Clean(ctx context.Context, dryRun bool) ([]string, error) {
 		removed = append(removed, fmt.Sprintf("%s rev %s", r.name, r.rev))
 	}
 	return removed, nil
-}
-
-// Hold returns an error since snap has no hold command.
-func (m *Snap) Hold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: hold not supported for snap", ErrNotSupported)
-}
-
-// Unhold returns an error since snap has no unhold command.
-func (m *Snap) Unhold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: unhold not supported for snap", ErrNotSupported)
-}
-
-// ListHeld returns an error since snap has no hold command.
-func (m *Snap) ListHeld(_ context.Context) ([]string, error) {
-	return nil, fmt.Errorf("%w: hold not supported for snap", ErrNotSupported)
 }
 
 // Compile-time interface check.

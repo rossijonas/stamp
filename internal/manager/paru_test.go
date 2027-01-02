@@ -210,14 +210,6 @@ func TestParu_Update(t *testing.T) {
 	}
 }
 
-func TestParu_Doctor(t *testing.T) {
-	t.Parallel()
-	mgr := NewParu()
-	mgr.exec = mockExecutorHelper("", assert.AnError)
-	_, err := mgr.Doctor(WithYes(context.Background()))
-	require.Error(t, err)
-}
-
 func TestParu_AutoRemove(t *testing.T) {
 	t.Parallel()
 	tests := []struct {

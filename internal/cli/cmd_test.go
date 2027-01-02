@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -48,9 +47,6 @@ func (m *mockAdapter) RemoveRepo(_ context.Context, _ string) error { return m.e
 func (m *mockAdapter) Info(_ context.Context, q string) (string, error) {
 	return "Name: " + q + "\nVersion: 1.0.0", m.err
 }
-func (m *mockAdapter) Doctor(_ context.Context) (string, error) {
-	return "mock doctor: all good", m.err
-}
 func (m *mockAdapter) Update(ctx context.Context, pkg string) error {
 	if m.UpdateFunc != nil {
 		return m.UpdateFunc(ctx, pkg)
@@ -66,25 +62,13 @@ func (m *mockAdapter) CheckUpdate(_ context.Context, _ string) ([]manager.Update
 	}
 	return nil, nil
 }
-func (m *mockAdapter) Provides(_ context.Context, _ string) ([]string, error) {
-	return nil, fmt.Errorf("not supported")
-}
-func (m *mockAdapter) AutoRemove(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("not supported")
-}
-func (m *mockAdapter) Clean(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("not supported")
-}
-func (m *mockAdapter) Hold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: hold not supported", manager.ErrNotSupported)
-}
-func (m *mockAdapter) Unhold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: unhold not supported", manager.ErrNotSupported)
-}
-func (m *mockAdapter) ListHeld(_ context.Context) ([]string, error) {
-	return nil, fmt.Errorf("%w: list held not supported", manager.ErrNotSupported)
-}
 func (m *mockAdapter) Refresh(_ context.Context) error { return nil }
+
+// coreOnlyAdapter exposes only the base Adapter contract, hiding any optional
+// capabilities implemented by the wrapped adapter.
+type coreOnlyAdapter struct {
+	manager.Adapter
+}
 
 // execCmd builds a root with injected mock adapters and isolated temp paths, executes, returns output.
 func execCmd(t *testing.T, args []string, adapters []manager.Adapter) (*bytes.Buffer, error) {

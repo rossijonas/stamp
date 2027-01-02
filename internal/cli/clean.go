@@ -34,7 +34,11 @@ func renderCleanResult(w io.Writer, adapterName string, result []string, dryRun 
 // pending or was performed. Unsupported managers are skipped; other failures
 // surface as warnings on stderr.
 func runCleanAdapter(ctx context.Context, w io.Writer, a manager.Adapter, dryRun bool) (hasWork bool) {
-	result, err := a.Clean(manager.WithYes(ctx), dryRun)
+	cleaner, ok := a.(manager.Cleaner)
+	if !ok {
+		return false
+	}
+	result, err := cleaner.Clean(manager.WithYes(ctx), dryRun)
 	if err != nil {
 		if errors.Is(err, manager.ErrNotSupported) {
 			return false

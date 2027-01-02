@@ -58,30 +58,10 @@ func (a *noBatchAdapter) RemoveRepo(ctx context.Context, name string) error {
 func (a *noBatchAdapter) Info(ctx context.Context, pkg string) (string, error) {
 	return a.mock.Info(ctx, pkg)
 }
-func (a *noBatchAdapter) Doctor(ctx context.Context) (string, error) { return a.mock.Doctor(ctx) }
 func (a *noBatchAdapter) Update(ctx context.Context, pkg string) error {
 	return a.mock.Update(ctx, pkg)
 }
-func (a *noBatchAdapter) CheckUpdate(ctx context.Context, pkg string) ([]manager.UpdateInfo, error) {
-	return a.mock.CheckUpdate(ctx, pkg)
-}
 func (a *noBatchAdapter) Refresh(ctx context.Context) error { return a.mock.Refresh(ctx) }
-func (a *noBatchAdapter) Provides(ctx context.Context, q string) ([]string, error) {
-	return a.mock.Provides(ctx, q)
-}
-func (a *noBatchAdapter) AutoRemove(ctx context.Context, dryRun bool) ([]string, error) {
-	return a.mock.AutoRemove(ctx, dryRun)
-}
-func (a *noBatchAdapter) Clean(ctx context.Context, dryRun bool) ([]string, error) {
-	return a.mock.Clean(ctx, dryRun)
-}
-func (a *noBatchAdapter) Hold(ctx context.Context, pkg string) error { return a.mock.Hold(ctx, pkg) }
-func (a *noBatchAdapter) Unhold(ctx context.Context, pkg string) error {
-	return a.mock.Unhold(ctx, pkg)
-}
-func (a *noBatchAdapter) ListHeld(ctx context.Context) ([]string, error) {
-	return a.mock.ListHeld(ctx)
-}
 
 func TestRestoreBatch_Success(t *testing.T) {
 	t.Parallel()

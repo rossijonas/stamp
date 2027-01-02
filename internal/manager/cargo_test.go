@@ -133,11 +133,6 @@ func TestCargo_Operations(t *testing.T) {
 			pkgName:   "ripgrep",
 		},
 		{
-			name:        "doctor not supported",
-			operation:   "doctor",
-			expectedErr: true,
-		},
-		{
 			name:        "add repo not supported",
 			operation:   "addrepo",
 			expectedErr: true,
@@ -211,9 +206,6 @@ func TestCargo_Operations(t *testing.T) {
 					require.NoError(t, err)
 					assert.Equal(t, tt.mockOutput, res)
 				}
-			case "doctor":
-				_, err = manager.Doctor(ctx)
-				require.Error(t, err)
 			case "update":
 				err = manager.Update(ctx, "")
 				if tt.expectedErr {
@@ -285,62 +277,6 @@ func TestCargo_Info_Supported(t *testing.T) {
 	info, err := manager.Info(WithYes(context.Background()), "serde")
 	require.NoError(t, err)
 	assert.Equal(t, expected, info)
-}
-
-func TestCargo_CheckUpdate_NotSupported(t *testing.T) {
-	t.Parallel()
-	manager := NewCargo()
-	_, err := manager.CheckUpdate(WithYes(context.Background()), "")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrCheckUnsupported)
-}
-
-func TestCargo_ProvidesNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewCargo()
-	_, err := mgr.Provides(WithYes(context.Background()), "htop")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestCargo_AutoRemoveNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewCargo()
-	_, err := mgr.AutoRemove(WithYes(context.Background()), false)
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestCargo_CleanNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewCargo()
-	_, err := mgr.Clean(WithYes(context.Background()), false)
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestCargo_Hold_NotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewCargo()
-	err := mgr.Hold(WithYes(context.Background()), "nginx")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestCargo_Unhold_NotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewCargo()
-	err := mgr.Unhold(WithYes(context.Background()), "nginx")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestCargo_ListHeld_NotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewCargo()
-	_, err := mgr.ListHeld(WithYes(context.Background()))
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
 }
 
 func TestCargo_Update_Batch_ListError(t *testing.T) {

@@ -696,6 +696,12 @@ func TestDoctor_ManagerFlag_NativeOutput(t *testing.T) {
 	assert.Contains(t, output, "Your system is ready to brew.")
 }
 
+func TestDoctor_ManagerFlag_Unsupported(t *testing.T) {
+	_, err := execCmd(t, []string{"doctor", "-m", "dnf"}, []manager.Adapter{&mockAdapter{name: "dnf"}})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "doctor not supported for dnf")
+}
+
 func TestDoctor_TTYGlyphs(t *testing.T) {
 	forceOutputTTY(t)
 	stubManExec(t)

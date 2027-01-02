@@ -211,14 +211,6 @@ func TestMacPorts_Update(t *testing.T) {
 	}
 }
 
-func TestMacPorts_Doctor(t *testing.T) {
-	t.Parallel()
-	mgr := NewMacPorts()
-	mgr.exec = mockExecutorHelper("", assert.AnError)
-	_, err := mgr.Doctor(WithYes(context.Background()))
-	require.Error(t, err)
-}
-
 func TestMacPorts_AddRepoNotSupported(t *testing.T) {
 	t.Parallel()
 	mgr := NewMacPorts()
@@ -325,28 +317,4 @@ func TestParsePortOutdated(t *testing.T) {
 	assert.Equal(t, "htop", updates[0].Package)
 	assert.Equal(t, "3.2.1", updates[0].CurrentVersion)
 	assert.Equal(t, "3.2.2", updates[0].AvailableVersion)
-}
-
-func TestMacPorts_HoldNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewMacPorts()
-	err := mgr.Hold(WithYes(context.Background()), "nginx")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestMacPorts_UnholdNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewMacPorts()
-	err := mgr.Unhold(WithYes(context.Background()), "nginx")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestMacPorts_ListHeldNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewMacPorts()
-	_, err := mgr.ListHeld(WithYes(context.Background()))
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
 }

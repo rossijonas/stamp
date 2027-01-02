@@ -203,11 +203,6 @@ func (m *MacPorts) Info(ctx context.Context, pkg string) (string, error) {
 	return string(out), nil
 }
 
-// Doctor returns an error since MacPorts has no native diagnostic command.
-func (m *MacPorts) Doctor(_ context.Context) (string, error) {
-	return "", fmt.Errorf("doctor not supported for macports")
-}
-
 // Update runs selfupdate then upgrades outdated ports.
 func (m *MacPorts) Update(ctx context.Context, pkg string) error {
 	if err := requireConsent(ctx); err != nil {
@@ -344,21 +339,6 @@ func parsePortOutdated(output []byte) []UpdateInfo {
 		result = append(result, UpdateInfo{Package: name, CurrentVersion: curVer, AvailableVersion: avail})
 	}
 	return result
-}
-
-// Hold returns an error since macports has no hold command.
-func (m *MacPorts) Hold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: hold not supported for macports", ErrNotSupported)
-}
-
-// Unhold returns an error since macports has no unhold command.
-func (m *MacPorts) Unhold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: unhold not supported for macports", ErrNotSupported)
-}
-
-// ListHeld returns an error since macports has no hold command.
-func (m *MacPorts) ListHeld(_ context.Context) ([]string, error) {
-	return nil, fmt.Errorf("%w: hold not supported for macports", ErrNotSupported)
 }
 
 var _ Adapter = (*MacPorts)(nil)

@@ -16,7 +16,11 @@ import (
 func collectProvidesResults(ctx context.Context, w io.Writer, targets []manager.Adapter, query string) []string {
 	var results []string
 	for _, a := range targets {
-		out, err := a.Provides(ctx, query)
+		reporter, ok := a.(manager.ProvidesReporter)
+		if !ok {
+			continue
+		}
+		out, err := reporter.Provides(ctx, query)
 		if err != nil {
 			if errors.Is(err, manager.ErrNotSupported) {
 				continue

@@ -213,14 +213,6 @@ func TestSnap_Update(t *testing.T) {
 	}
 }
 
-func TestSnap_Doctor(t *testing.T) {
-	t.Parallel()
-	mgr := NewSnap()
-	mgr.exec = mockExecutorHelper("", assert.AnError)
-	_, err := mgr.Doctor(WithYes(context.Background()))
-	require.Error(t, err)
-}
-
 func TestSnap_AddRepoNotSupported(t *testing.T) {
 	t.Parallel()
 	mgr := NewSnap()
@@ -443,40 +435,5 @@ func TestSnap_CheckUpdateRefreshFails(t *testing.T) {
 	mgr := NewSnap()
 	mgr.exec = mockExecutorHelper("", assert.AnError)
 	_, err := mgr.CheckUpdate(WithYes(context.Background()), "")
-	require.Error(t, err)
-}
-
-func TestSnap_ProvidesNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewSnap()
-	_, err := mgr.Provides(WithYes(context.Background()), "htop")
-	require.Error(t, err)
-}
-
-func TestSnap_AutoRemoveNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewSnap()
-	_, err := mgr.AutoRemove(WithYes(context.Background()), true)
-	require.Error(t, err)
-}
-
-func TestSnap_HoldNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewSnap()
-	err := mgr.Hold(WithYes(context.Background()), "htop")
-	require.Error(t, err)
-}
-
-func TestSnap_UnholdNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewSnap()
-	err := mgr.Unhold(WithYes(context.Background()), "htop")
-	require.Error(t, err)
-}
-
-func TestSnap_ListHeldNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewSnap()
-	_, err := mgr.ListHeld(WithYes(context.Background()))
 	require.Error(t, err)
 }

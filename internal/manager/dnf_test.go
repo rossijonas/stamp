@@ -183,11 +183,6 @@ func TestDNF_Operations(t *testing.T) {
 			operation: "update_single",
 			pkgName:   "htop",
 		},
-		{
-			name:        "doctor not supported",
-			operation:   "doctor",
-			expectedErr: true,
-		},
 	}
 
 	for _, tt := range tests {
@@ -294,13 +289,6 @@ func TestDNF_Operations(t *testing.T) {
 				} else {
 					require.NoError(t, err)
 					assert.Equal(t, tt.mockOutput, res)
-				}
-			case "doctor":
-				_, err = manager.Doctor(ctx)
-				if tt.expectedErr {
-					require.Error(t, err)
-				} else {
-					require.NoError(t, err)
 				}
 			case "update":
 				err = manager.Update(ctx, "")

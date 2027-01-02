@@ -126,11 +126,6 @@ func filterUvToolInfo(output []byte, pkg string) (string, error) {
 	return "", fmt.Errorf("%s not found", pkg)
 }
 
-// Doctor returns an error since uv has no native diagnostic command.
-func (m *UvTool) Doctor(_ context.Context) (string, error) {
-	return "", fmt.Errorf("doctor not supported for uv")
-}
-
 // Update runs uv tool upgrade for a single package or --all for batch.
 func (m *UvTool) Update(ctx context.Context, pkg string) error {
 	if err := requireConsent(ctx); err != nil {
@@ -153,11 +148,6 @@ func (m *UvTool) Update(ctx context.Context, pkg string) error {
 	return nil
 }
 
-// CheckUpdate returns an error since uv has no check-update command.
-func (m *UvTool) CheckUpdate(_ context.Context, _ string) ([]UpdateInfo, error) {
-	return nil, fmt.Errorf("%w", ErrCheckUnsupported)
-}
-
 // Refresh is a no-op for uv.
 func (m *UvTool) Refresh(_ context.Context) error {
 	return nil
@@ -176,34 +166,4 @@ func (m *UvTool) RemoveRepo(_ context.Context, _ string) error {
 // ListRepos returns an empty list since uv has no concept of repositories.
 func (m *UvTool) ListRepos(_ context.Context) ([]RepositoryInfo, error) {
 	return nil, nil
-}
-
-// Provides returns an error since uv has no provides command.
-func (m *UvTool) Provides(_ context.Context, _ string) ([]string, error) {
-	return nil, fmt.Errorf("%w: provides not supported for uv", ErrNotSupported)
-}
-
-// AutoRemove returns an error since uv has no autoremove command.
-func (m *UvTool) AutoRemove(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("%w: autoremove not supported for uv", ErrNotSupported)
-}
-
-// Clean returns an error since uv has no cache clean command.
-func (m *UvTool) Clean(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("%w: clean not supported for uv", ErrNotSupported)
-}
-
-// Hold returns an error since uv has no hold command.
-func (m *UvTool) Hold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: hold not supported for uv", ErrNotSupported)
-}
-
-// Unhold returns an error since uv has no unhold command.
-func (m *UvTool) Unhold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: unhold not supported for uv", ErrNotSupported)
-}
-
-// ListHeld returns an error since uv has no hold command.
-func (m *UvTool) ListHeld(_ context.Context) ([]string, error) {
-	return nil, fmt.Errorf("%w: hold not supported for uv", ErrNotSupported)
 }

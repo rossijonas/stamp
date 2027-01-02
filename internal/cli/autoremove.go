@@ -49,7 +49,11 @@ func renderAutoremoveResult(w io.Writer, adapterName string, pkgs []string, dryR
 // work is pending or was performed. Unsupported managers are skipped; other
 // failures surface as warnings on stderr.
 func runAutoremoveAdapter(ctx context.Context, w io.Writer, a manager.Adapter, dryRun bool) (hasWork bool) {
-	pkgs, err := a.AutoRemove(manager.WithYes(ctx), dryRun)
+	remover, ok := a.(manager.AutoRemover)
+	if !ok {
+		return false
+	}
+	pkgs, err := remover.AutoRemove(manager.WithYes(ctx), dryRun)
 	if err != nil {
 		if errors.Is(err, manager.ErrNotSupported) {
 			return false

@@ -335,11 +335,6 @@ func (m *Flatpak) Info(ctx context.Context, pkg string) (string, error) {
 	return string(out), nil
 }
 
-// Doctor returns an error since flatpak has no native diagnostic command.
-func (m *Flatpak) Doctor(_ context.Context) (string, error) {
-	return "", fmt.Errorf("doctor not supported for flatpak")
-}
-
 // Update runs the native flatpak update command.
 func (m *Flatpak) Update(ctx context.Context, pkg string) error {
 	if err := requireConsent(ctx); err != nil {
@@ -471,11 +466,6 @@ func parseFlatpakDryRun(output []byte) []UpdateInfo {
 	return result
 }
 
-// Provides returns an error since flatpak has no provides command.
-func (m *Flatpak) Provides(_ context.Context, _ string) ([]string, error) {
-	return nil, fmt.Errorf("%w: provides not supported for flatpak", ErrNotSupported)
-}
-
 // AutoRemove removes unused runtimes via flatpak uninstall --unused.
 func (m *Flatpak) AutoRemove(ctx context.Context, dryRun bool) ([]string, error) {
 	if !dryRun {
@@ -491,11 +481,6 @@ func (m *Flatpak) AutoRemove(ctx context.Context, dryRun bool) ([]string, error)
 		return nil, fmt.Errorf("failed to remove unused flatpaks: %w", err)
 	}
 	return nil, nil
-}
-
-// Clean returns an error since flatpak has no cache clean command.
-func (m *Flatpak) Clean(_ context.Context, _ bool) ([]string, error) {
-	return nil, fmt.Errorf("%w: clean not supported for flatpak", ErrNotSupported)
 }
 
 // OverrideFlags holds flag values for flatpak override permission management.
@@ -561,19 +546,4 @@ func (m *Flatpak) Override(ctx context.Context, appID string, flags OverrideFlag
 		return fmt.Errorf("failed to set overrides for %s: %w", appID, err)
 	}
 	return nil
-}
-
-// Hold returns an error since flatpak has no hold command.
-func (m *Flatpak) Hold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: hold not supported for flatpak", ErrNotSupported)
-}
-
-// Unhold returns an error since flatpak has no unhold command.
-func (m *Flatpak) Unhold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: unhold not supported for flatpak", ErrNotSupported)
-}
-
-// ListHeld returns an error since flatpak has no hold command.
-func (m *Flatpak) ListHeld(_ context.Context) ([]string, error) {
-	return nil, fmt.Errorf("%w: hold not supported for flatpak", ErrNotSupported)
 }

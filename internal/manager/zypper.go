@@ -236,11 +236,6 @@ func (m *Zypper) Info(ctx context.Context, pkg string) (string, error) {
 	return string(out), nil
 }
 
-// Doctor returns an error since zypper has no native diagnostic command.
-func (m *Zypper) Doctor(_ context.Context) (string, error) {
-	return "", fmt.Errorf("doctor not supported for zypper")
-}
-
 // Update runs a full system upgrade via zypper.
 func (m *Zypper) Update(ctx context.Context, pkg string) error {
 	if err := requireConsent(ctx); err != nil {
@@ -363,21 +358,6 @@ func parseZypperListUpdates(output []byte) []UpdateInfo {
 		result = append(result, UpdateInfo{Package: fields[4]})
 	}
 	return result
-}
-
-// Hold returns an error since zypper has no hold command.
-func (m *Zypper) Hold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: hold not supported for zypper", ErrNotSupported)
-}
-
-// Unhold returns an error since zypper has no unhold command.
-func (m *Zypper) Unhold(_ context.Context, _ string) error {
-	return fmt.Errorf("%w: unhold not supported for zypper", ErrNotSupported)
-}
-
-// ListHeld returns an error since zypper has no hold command.
-func (m *Zypper) ListHeld(_ context.Context) ([]string, error) {
-	return nil, fmt.Errorf("%w: hold not supported for zypper", ErrNotSupported)
 }
 
 var _ Adapter = (*Zypper)(nil)

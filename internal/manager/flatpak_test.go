@@ -259,14 +259,6 @@ func TestFlatpak_Update(t *testing.T) {
 	}
 }
 
-func TestFlatpak_Doctor(t *testing.T) {
-	t.Parallel()
-	mgr := NewFlatpak()
-	mgr.exec = mockExecutorHelper("", assert.AnError)
-	_, err := mgr.Doctor(WithYes(context.Background()))
-	require.Error(t, err)
-}
-
 func TestFlatpak_ListRepos(t *testing.T) {
 	t.Parallel()
 	manager := NewFlatpak()
@@ -709,14 +701,6 @@ func TestParseFlatpakDryRun(t *testing.T) {
 	assert.Equal(t, "org.gimp.GIMP", updates[1].Package)
 }
 
-func TestFlatpak_ProvidesNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewFlatpak()
-	_, err := mgr.Provides(WithYes(context.Background()), "firefox")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
 func TestFlatpak_AutoRemove(t *testing.T) {
 	t.Parallel()
 	mgr := NewFlatpak()
@@ -731,38 +715,6 @@ func TestFlatpak_AutoRemoveDryRun(t *testing.T) {
 	pkgs, err := mgr.AutoRemove(WithYes(context.Background()), true)
 	require.NoError(t, err)
 	assert.Nil(t, pkgs)
-}
-
-func TestFlatpak_CleanNotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewFlatpak()
-	_, err := mgr.Clean(WithYes(context.Background()), false)
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestFlatpak_Hold_NotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewFlatpak()
-	err := mgr.Hold(WithYes(context.Background()), "nginx")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestFlatpak_Unhold_NotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewFlatpak()
-	err := mgr.Unhold(WithYes(context.Background()), "nginx")
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
-}
-
-func TestFlatpak_ListHeld_NotSupported(t *testing.T) {
-	t.Parallel()
-	mgr := NewFlatpak()
-	_, err := mgr.ListHeld(WithYes(context.Background()))
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ErrNotSupported)
 }
 
 func TestFlatpak_Override_Filesystem(t *testing.T) {

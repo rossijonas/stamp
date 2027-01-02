@@ -27,6 +27,14 @@ func (f *failingHoldAdapter) Hold(_ context.Context, _ string) error {
 	return f.err
 }
 
+func (f *failingHoldAdapter) Unhold(_ context.Context, _ string) error {
+	return nil
+}
+
+func (f *failingHoldAdapter) ListHeld(_ context.Context) ([]string, error) {
+	return nil, nil
+}
+
 // failingListHeldAdapter wraps a working Mock with a ListHeld that always
 // fails with the configured error.
 type failingListHeldAdapter struct {
@@ -37,6 +45,14 @@ type failingListHeldAdapter struct {
 
 func (f *failingListHeldAdapter) Name() string {
 	return f.name
+}
+
+func (f *failingListHeldAdapter) Hold(_ context.Context, _ string) error {
+	return nil
+}
+
+func (f *failingListHeldAdapter) Unhold(_ context.Context, _ string) error {
+	return nil
 }
 
 func (f *failingListHeldAdapter) ListHeld(_ context.Context) ([]string, error) {
@@ -72,7 +88,7 @@ func TestResolveTargets_UnknownManagerErrors(t *testing.T) {
 
 func TestHoldCmd_FallthroughToSecondManager(t *testing.T) {
 	buf, err := execCmd(t, []string{"hold", "nginx", "-y"}, []manager.Adapter{
-		&mockAdapter{name: "dnf"},             // Hold → ErrNotSupported, skipped
+		&mockAdapter{name: "dnf"},             // lacks Holder, skipped
 		&manager.Mock{ManagerName: "flatpak"}, // succeeds
 	})
 	require.NoError(t, err)
@@ -108,7 +124,7 @@ func TestHoldCmd_Success(t *testing.T) {
 }
 
 func TestHoldCmd_UnsupportedManager(t *testing.T) {
-	// mockAdapter.Hold returns ErrNotSupported → CLI skips it and falls through
+	// mockAdapter lacks Holder → CLI skips it and reports no supporting manager
 	_, err := execCmd(t, []string{"hold", "nginx", "-m", "dnf", "-y"}, []manager.Adapter{
 		&mockAdapter{name: "dnf"},
 	})
